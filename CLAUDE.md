@@ -33,8 +33,8 @@ Actualiza esta sección al cerrar cada fase (usa `/cerrar-fase`).
 - [x] Prototipo del panel: `docs/prototipo/`
 - [x] Arquitectura: `docs/arquitectura.md`
 - [x] Plan de desarrollo: `docs/plan.md`
-- [ ] Fase 0 · Preparación del repositorio y entorno
-- [ ] Fase 1 · Perfil de los datos (**bloqueada hasta tener `data/lecturas_24h.csv`**)
+- [x] Fase 0 · Preparación del repositorio y entorno (16:30–17:06, 36 min)
+- [x] Fase 1 · Perfil de los datos (17:09–17:42, 33 min): `docs/perfil_datos.md`; se esperan 2 alarmas (EQ_02 temperatura alta 14:20 · 45 min; EQ_04 sin reporte 09:05 · 30 min). Decisiones 1, 6 y 10 cambiadas por el usuario
 - [ ] Fase 2 · Detector completo con tests
 - [ ] Fase 3 · API
 - [ ] Fase 4 · Panel
@@ -47,7 +47,7 @@ Registro de tiempo (para `NOTAS.md`):
 | Sesión | Inicio | Fin | Fases | Minutos |
 | --- | --- | --- | --- | --- |
 | Diseño previo en claude.ai | 12-12-2026 | 12-12-2026 | análisis, skills, prototipo, arquitectura, plan | (anotar) |
-| Desarrollo 1 · Claude Code | 12-12-2026 16:30 | | 0 | |
+| Desarrollo 1 · Claude Code | 12-12-2026 16:30 | | 0 (16:30–17:06) · 1 (17:09–17:42) | 36 + 33 |
 
 ## Stack (decidido)
 
@@ -80,7 +80,7 @@ monitoreo-refrigeracion/
 ├── CLAUDE.md  README.md  NOTAS.md  pyproject.toml
 ├── .claude/skills/        # skills del proyecto
 ├── .claude/commands/      # /agregar-regla, /cerrar-fase
-├── config/reglas.yaml
+├── config/reglas.yaml  config/equipos.yaml
 ├── data/lecturas_24h.csv  (monitoreo.db se genera)
 ├── monitoreo/
 │   ├── __main__.py        # comandos: perfilar | detectar | servir
@@ -119,6 +119,8 @@ Detalle completo (SQL, endpoints, ejemplo de respuesta, pruebas, riesgos): `docs
 
 ```yaml
 # config/reglas.yaml
+intervalo_lectura_min: 5     # cada lectura representa 5 minutos (decisiones 1 y 6)
+
 reglas:
   - id: temperatura_alta_sostenida
     nombre: Temperatura alta sostenida
@@ -161,15 +163,16 @@ Cómo se agrega una regla (ensayar los cuatro casos antes de la sesión en vivo;
 
 ## Decisiones de semántica (cerradas)
 
-1. **Duración de temperatura alta:** inicio = primera lectura > 8 °C; fin = última lectura seguida > 8 °C; duración = fin − inicio. Con lecturas cada 5 min, 7 lecturas seguidas suman 30 min (sin alarma) y 8 suman 35 (alarma).
+1. **Duración de temperatura alta (decidida por el usuario, 12-12 17:40):** cada lectura vale su intervalo de 5 min. Inicio = primera lectura > 8 °C; duración = (última lectura seguida > 8 °C − primera) + `intervalo_lectura_min`. Hay alarma si la duración es **más de 30 min**: 6 lecturas suman 30 (sin alarma) y 7 suman 35 (alarma). Un hueco corto dentro de la racha (hasta `max_hueco_min`) **se cuenta** en el tramo. En el CSV: EQ_02, 14:20, 9 lecturas → 45 min.
 2. **«Más de»:** comparación estricta en valor y duración (`>`), configurable con `operador` y `operador_duracion`. Exactamente 8,0 °C no cuenta.
 3. **Hueco dentro de una racha:** una brecha mayor a `max_hueco_min` (15) corta la racha en dos.
 4. **Temperatura alta con el equipo apagado:** cuenta igual; filtro opcional `solo_si_estado`.
-5. **Racha abierta al final del archivo:** se reporta como alarma `en_curso` con duración hasta la última lectura.
-6. **Sin reporte:** inicio = última lectura antes del hueco; duración = diferencia total entre las dos lecturas. Exactamente 15 min no alarma.
+5. **Racha abierta al final del archivo:** se reporta como alarma `en_curso`, con la duración calculada igual que en la decisión 1 hasta la última lectura.
+6. **Sin reporte (decidida por el usuario, 12-12 17:40):** hay alarma si la diferencia entre dos lecturas seguidas es **más de 15 min**, es decir, si faltan 3 lecturas o más (2 faltantes = 15 min, sin alarma). Inicio = **primera lectura que faltó** (anterior + `intervalo_lectura_min`); duración = **tiempo sin datos** = lecturas faltantes × 5 = diferencia − `intervalo_lectura_min`. Con 3 faltantes se informan 15 min. En el CSV: EQ_04, 09:05, 6 faltantes → 30 min.
 7. **Equipo que deja de reportar antes del fin del archivo:** no se reporta por defecto; parámetro opcional `incluir_final`.
 8. **«Últimas 2 horas»:** se cuentan desde la última lectura del archivo, no desde el reloj (datos históricos).
 9. **Zona horaria:** hora local tal como viene en el CSV, sin conversión; el panel lo indica.
+10. **Nombres de equipos (decidida por el usuario):** el código es el del CSV, `EQ_01` a `EQ_05` (con guion bajo), nunca `EQ-01`. Para quien lee el panel, cada equipo tiene un nombre genérico, `Equipo 1` a `Equipo 5`, definido en `config/equipos.yaml` (no en el código). El panel muestra el nombre con el código en pequeño; la consola y los campos `equipo_id` de la API usan el código tal como viene.
 
 Si el perfil del CSV real contradice alguna, se ajusta, se anota en `docs/arquitectura.md` y se menciona en `NOTAS.md` como «lo que me hizo repensar algo».
 
@@ -201,7 +204,7 @@ Prototipo aprobado: `docs/prototipo/panel.dc.html` (cómo leerlo: `docs/prototip
 2. **Veredicto en una frase** («1 equipo necesita atención ahora») con 3 cifras: alarmas del día, equipos con alguna alarma, tiempo total en alarma.
 3. **Tabla de estado** (equipo, situación con icono + palabra, temperatura, estado, última lectura, minigráfico de 2 h) **y gráfico de 2 horas**, con la selección de equipo compartida entre ambos. El gráfico muestra la línea discontinua «Límite 8 °C», periodos en alarma sombreados, cortes con rayado «Sin datos» donde faltan lecturas (nunca interpolar), tooltip con teclado y botón «Ver valores en tabla». El título del gráfico dice la conclusión.
 4. **Vista del día:** franja de 24 h por equipo; colores: normal `#A9C6DE`, sobre 8 °C sin alarma `#E9A23B`, alarma temperatura `#C8352E`, alarma sin reporte rayado gris, lectura faltante `#EEF1F4`.
-5. **Alarmas detectadas** como oraciones («EQ-02 estuvo 45 min sobre 8 °C, de 14:05 a 14:50»), filtro por tipo, botón «Ver en el gráfico» y «Ver como texto» con el formato de consola.
+5. **Alarmas detectadas** como oraciones («EQ_02 estuvo 45 min sobre 8 °C, de 14:05 a 14:50»), filtro por tipo, botón «Ver en el gráfico» y «Ver como texto» con el formato de consola.
 6. **Reglas que vigilan los equipos**, generadas desde `/api/reglas`, con «Ver cómo está escrita» (YAML).
 7. Estados de carga y error con «Reintentar».
 

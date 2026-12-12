@@ -147,6 +147,8 @@ Las dos alarmas pedidas son instancias de dos tipos genéricos, `condicion_soste
 
 ```yaml
 # config/reglas.yaml
+intervalo_lectura_min: 5     # cada lectura representa 5 minutos (decisiones 1 y 6)
+
 reglas:
   - id: temperatura_alta_sostenida
     nombre: Temperatura alta sostenida
@@ -217,15 +219,16 @@ El enunciado deja nueve casos abiertos; cada uno tiene una decisión, su razón 
 
 | Caso | Decisión | Por qué |
 | --- | --- | --- |
-| Duración de la temperatura alta | Inicio = primera lectura sobre 8 °C; fin = última lectura seguida sobre 8 °C; duración = fin − inicio | Solo afirma lo observado. Con lecturas cada 5 min, 7 lecturas seguidas suman 30 min (sin alarma) y 8 suman 35 (alarma) |
+| Duración de la temperatura alta | Cada lectura vale su intervalo de 5 min: inicio = primera lectura sobre 8 °C; duración = (última − primera) + 5. Un hueco corto dentro de la racha se cuenta en el tramo | Decidido por el usuario. 6 lecturas seguidas suman 30 min (sin alarma) y 7 suman 35 (alarma). EQ_02: 9 lecturas → 45 min |
 | «Más de» | Comparación estricta en el valor y en la duración, configurable con `operador` y `operador_duracion` | Es lo literal del enunciado |
 | Hueco dentro de una racha alta | Si la brecha supera 15 min, la racha se corta en dos | Sin datos no se puede afirmar que la temperatura siguió alta |
 | Temperatura alta con el equipo apagado | Cuenta igual; filtro opcional `solo_si_estado` | El producto se calienta aunque el equipo esté apagado |
-| Racha abierta al final del archivo | Se reporta como alarma en curso, con duración hasta la última lectura | Es la alarma más urgente del día |
-| Inicio y duración de «equipo sin reporte» | Inicio = última lectura antes del hueco; duración = diferencia total entre las dos lecturas | Es lo literal del enunciado |
+| Racha abierta al final del archivo | Se reporta como alarma en curso, con la duración calculada igual hasta la última lectura | Es la alarma más urgente del día |
+| Inicio y duración de «equipo sin reporte» | Alarma si la diferencia entre lecturas supera 15 min (3 o más lecturas faltantes). Inicio = primera lectura que faltó; duración = tiempo sin datos (faltantes × 5) | Decidido por el usuario. EQ_04: faltan 09:05 a 09:30 → inicio 09:05, 30 min. Con 3 faltantes se informan 15 min |
 | Equipo que deja de reportar antes del fin del archivo | No se reporta por defecto; parámetro `incluir_final` | La regla habla de dos lecturas consecutivas |
 | Referencia de «últimas 2 horas» | La última lectura del archivo, no el reloj | Los datos son históricos |
 | Zona horaria | Hora local tal como viene, sin conversión; el panel lo indica | El CSV no trae zona horaria |
+| Nombres de equipos | Código `EQ_01` a `EQ_05` tal como viene; nombre `Equipo 1` a `Equipo 5` en `config/equipos.yaml`, usado solo en el panel | Decidido por el usuario: claro para quien no es técnico sin perder la trazabilidad con el CSV |
 
 ## API y panel
 
@@ -235,7 +238,7 @@ La API corre el proceso completo al iniciar y expone cinco lecturas y una acció
 | --- | --- | --- |
 | `GET /api/resumen` | Veredicto en una frase, conteo de alarmas, rango horario del archivo | Encabezado y veredicto |
 | `GET /api/equipos` | Último estado por equipo (vista `v_ultimo_estado`) y su situación | Tabla de estado actual |
-| `GET /api/lecturas?equipo=EQ-03&desde=&hasta=` | Lecturas del equipo; por defecto las últimas 2 horas | Gráfico con selector |
+| `GET /api/lecturas?equipo=EQ_03&desde=&hasta=` | Lecturas del equipo; por defecto las últimas 2 horas | Gráfico con selector |
 | `GET /api/alarmas?tipo=&equipo=` | Alarmas con inicio, fin, duración y si siguen activas | Lista de alarmas y vista del día |
 | `GET /api/reglas` | Reglas activas con nombre, descripción y parámetros | Panel de reglas |
 | `POST /api/procesar` | Resumen de la nueva ejecución | Demo en vivo |
@@ -245,7 +248,7 @@ Ejemplo de respuesta de `GET /api/equipos` (valores ilustrativos):
 ```json
 [
   {
-    "equipo_id": "EQ-03",
+    "equipo_id": "EQ_03",
     "ultima_lectura": "2025-12-11T23:55:00",
     "temperatura_c": 9.8,
     "estado": "on",
@@ -264,13 +267,14 @@ Cada decisión de semántica tiene un test unitario con lecturas escritas a mano
 
 | Caso | Lecturas de entrada | Resultado esperado |
 | --- | --- | --- |
-| Racha justo en el umbral | 7 lecturas seguidas sobre 8 °C (30 min) | Sin alarma |
-| Racha sobre el umbral | 8 lecturas seguidas sobre 8 °C (35 min) | 1 alarma de 35 min |
+| Racha justo en el umbral | 6 lecturas seguidas sobre 8 °C (30 min) | Sin alarma |
+| Racha sobre el umbral | 7 lecturas seguidas sobre 8 °C (35 min) | 1 alarma de 35 min |
+| Hueco corto dentro de la racha | 4 lecturas altas, 1 faltante, 3 lecturas altas | 1 alarma de 40 min (el hueco se cuenta) |
 | Exactamente 8 °C | Lecturas de 8,0 °C durante 1 hora | Sin alarma |
 | Racha cortada por un hueco | 5 lecturas altas, hueco de 20 min, 5 lecturas altas | Sin alarma de temperatura y 1 de sin reporte |
 | Racha abierta al final | Lecturas altas hasta la última del archivo | 1 alarma en curso |
-| Brecha justo en el umbral | Dos lecturas separadas por 15 min | Sin alarma |
-| Brecha sobre el umbral | Dos lecturas separadas por 20 min | 1 alarma de 20 min con inicio en la primera lectura |
+| Brecha justo en el umbral | Dos lecturas separadas por 15 min (2 faltantes) | Sin alarma |
+| Brecha sobre el umbral | Dos lecturas separadas por 20 min (3 faltantes) | 1 alarma de 15 min con inicio en la primera lectura faltante |
 | Datos desordenados y duplicados | Las mismas lecturas mezcladas y repetidas | El mismo resultado que en orden |
 | Regla nueva solo por configuración | `reglas.yaml` de prueba con temperatura bajo 0 °C | El motor la detecta sin cambios de código |
 | Configuración inválida | Tipo inexistente u operador fuera de la lista | Error que nombra la regla y el campo |
