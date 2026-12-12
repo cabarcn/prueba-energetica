@@ -70,32 +70,32 @@ Entrega el primer punto del enunciado de punta a punta: del CSV a la consola, co
 
 **2a. Esqueleto y reglas (30 min)**
 
-- [ ] `pyproject.toml`, paquete `monitoreo` y comando `python -m monitoreo`
-- [ ] Modelos `Lectura`, `Regla` y `Alarma` en `motor/modelos.py`
-- [ ] `config.py`: carga `reglas.yaml` y lo valida con pydantic
-- [ ] `config/reglas.yaml` con las dos reglas pedidas
-- [ ] Test: una configuración inválida da un error que nombra la regla y el campo
+- [x] `pyproject.toml`, paquete `monitoreo` y comando `python -m monitoreo`
+- [x] Modelos `Lectura`, `Regla` y `Alarma` en `motor/modelos.py`
+- [x] `config.py`: carga `reglas.yaml` y lo valida con pydantic
+- [x] `config/reglas.yaml` con las dos reglas pedidas
+- [x] Test: una configuración inválida da un error que nombra la regla y el campo
 
 **2b. ETL y SQLite (40 min)**
 
-- [ ] `etl/extraer.py`, `etl/validar.py` y `etl/cargar.py`
-- [ ] `db/schema.sql` con tablas, índices y la vista `v_ultimo_estado`
-- [ ] Resumen de calidad al final del proceso
-- [ ] Tests de validación: coma decimal, estado en varios formatos, hora inválida, duplicados
-- [ ] Cuadraturas 2 y 3 en verde
+- [x] `etl/extraer.py`, `etl/validar.py` y `etl/cargar.py`
+- [x] `db/schema.sql` con tablas, índices y la vista `v_ultimo_estado`
+- [x] Resumen de calidad al final del proceso
+- [x] Tests de validación: coma decimal, estado en varios formatos, hora inválida, duplicados
+- [x] Cuadraturas 2 y 3 en verde
 
 **2c. Motor y tipos de regla (60 min)**
 
-- [ ] `motor/registro.py` con `@registrar_tipo` y `motor/motor.py`
-- [ ] Tests de los casos borde primero, después el código
-- [ ] `tipos/condicion_sostenida.py` y `tipos/sin_reporte.py`
-- [ ] Cuadratura 4: las alarmas coinciden con las anotadas en el perfil
+- [x] `motor/registro.py` con `@registrar_tipo` y `motor/motor.py`
+- [x] Tests de los casos borde primero, después el código
+- [x] `tipos/condicion_sostenida.py` y `tipos/sin_reporte.py`
+- [x] Cuadratura 4: las alarmas coinciden con las anotadas en el perfil
 
 **2d. Salida (15 min)**
 
-- [ ] Comando `detectar` con la tabla alineada `equipo_id | tipo_alarma | inicio | duracion_min`
-- [ ] `salida/alarmas.csv` y `salida/alarmas.json`
-- [ ] Cuadratura 5 en verde
+- [x] Comando `detectar` con la tabla alineada `equipo_id | tipo_alarma | inicio | duracion_min`
+- [x] `salida/alarmas.csv` y `salida/alarmas.json`
+- [x] Cuadratura 5 en verde
 
 **Listo cuando:** `python -m monitoreo detectar data/lecturas_24h.csv` imprime las alarmas esperadas y `pytest` pasa completo. Antes de cerrar el día, subida a GitHub como un commit unificado.
 

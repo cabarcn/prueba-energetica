@@ -107,6 +107,19 @@ Mensaje complementario enviado durante el mismo pedido:
 
 **Resultado:** códigos corregidos a `EQ_01` en todos los documentos. La IA pidió confirmar cuatro bordes y el usuario decidió: 6 lecturas (30 min) no alarman, se necesitan 7; sin reporte con inicio en la primera lectura faltante y duración = tiempo sin datos (EQ_04: 09:05, 30 min; pidió reformular la pregunta y se mostró la línea de tiempo); un hueco corto dentro de una racha se cuenta en el tramo; nombres «Equipo 1» a «Equipo 5» solo en el panel, en `config/equipos.yaml`. Resultado esperado en `docs/perfil_datos.md`: 2 alarmas. **Candidato para `NOTAS.md`:** muestra cómo se corrigió la semántica que había propuesto la IA (40 → 45 min y 09:00 · 35 → 09:05 · 30).
 
+### 12. Inicio de la Fase 2 · 12-12-2026 18:08 · Claude Code (app de escritorio)
+
+**Propósito:** sincronizar el repositorio local con el primer MR fusionado y empezar el detector con tests.
+
+> MR fusionado, sincroniza y empieza la fase 2
+
+**Resultado (Fase 2 completa):** `python -m monitoreo detectar data/lecturas_24h.csv` imprime las 2 alarmas esperadas, 100 tests en verde y cuadraturas 2 a 5. Al sincronizar, la IA detectó que la fusión web de GitHub dejó el Gmail del usuario como committer de `7358f82`; el usuario decidió no reescribirlo y activar el correo privado antes de las próximas fusiones (regla anotada en `CLAUDE.md`). Bloque 2a: `pyproject.toml`, modelos, registro de tipos con los parámetros de `condicion_sostenida` y `sin_reporte`, `config.py`, `config/reglas.yaml`, `config/equipos.yaml` y 17 tests de configuración en verde.
+
+**Decisiones del usuario durante la Fase 2** (respondidas a preguntas de la IA, no son prompts propios):
+
+- Bloque 2b: se quitan `si`, `sí` y `no` como estados aceptados; la IA los había agregado por su cuenta y lo informó como suposición. El usuario pidió primero que se lo explicara más claro.
+- Bloque 2c: la alarma de temperatura termina en inicio + duración (EQ_02: 15:05, no 15:00); «en curso» solo si la alarma llega a la última hora del archivo (el usuario pidió un ejemplo antes de decidir). Esto obligó a pasar la hora final del archivo a cada tipo de regla.
+
 ---
 
 ## Candidatos para `NOTAS.md`

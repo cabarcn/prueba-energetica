@@ -7,8 +7,8 @@ venv/
 .pytest_cache/
 
 # Generados por el detector
-data/monitoreo.db
-salida/
+/data/monitoreo.db
+/salida/
 
 # Entorno y sistema
 .env
