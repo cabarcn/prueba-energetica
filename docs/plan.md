@@ -109,11 +109,11 @@ Prompt para el asistente (bloque 2c):
 
 Expone los datos en JSON con textos listos para mostrar, sin repetir lógica del motor.
 
-- [ ] `api/main.py` con FastAPI: el proceso completo corre al iniciar
-- [ ] `GET /api/resumen`, `/api/equipos`, `/api/lecturas`, `/api/alarmas` y `/api/reglas`
-- [ ] `POST /api/procesar` para volver a correr ETL y detección sin reiniciar
-- [ ] Comando `python -m monitoreo servir`
-- [ ] Cuadratura 6 en verde, revisada desde `/docs`
+- [x] `api/main.py` con FastAPI: el proceso completo corre al iniciar
+- [x] `GET /api/resumen`, `/api/equipos`, `/api/lecturas`, `/api/alarmas` y `/api/reglas`
+- [x] `POST /api/procesar` para volver a correr ETL y detección sin reiniciar
+- [x] Comando `python -m monitoreo servir`
+- [x] Cuadratura 6 en verde, revisada desde `/docs`
 
 **Listo cuando:** cada endpoint responde y sus conteos coinciden con la consola. **Commit:** `feat(api): endpoints de resumen, equipos, lecturas, alarmas y reglas`
 
@@ -121,13 +121,13 @@ Expone los datos en JSON con textos listos para mostrar, sin repetir lógica del
 
 Lleva el prototipo aprobado a `web/` y lo conecta a la API.
 
-- [ ] `web/index.html`, `app.js` y `estilos.css`, servidos por la API
-- [ ] Veredicto, tabla de estado y gráfico de 2 horas con selección compartida
-- [ ] Gráfico con Chart.js: línea de 8 °C, periodos en alarma sombreados y cortes donde faltan datos
-- [ ] Lista de alarmas y panel de reglas desde la API
-- [ ] Vista del día y filtros de alarmas (recortables si falta tiempo)
-- [ ] Estados de carga y de error; revisión a 1440 y a 375 píxeles
-- [ ] Cuadratura 7 en verde
+- [x] `web/index.html`, `app.js` y `estilos.css`, servidos por la API
+- [x] Veredicto, tabla de estado y gráfico de 2 horas con selección compartida
+- [x] Gráfico con Chart.js: línea de 8 °C, periodos en alarma sombreados y cortes donde faltan datos
+- [x] Lista de alarmas y panel de reglas desde la API
+- [x] Vista del día y filtros de alarmas (recortables si falta tiempo)
+- [x] Estados de carga y de error; revisión a 1440 y a 375 píxeles
+- [x] Cuadratura 7 en verde
 
 **Listo cuando:** lo que muestra el panel coincide con lo que imprime la consola. **Commit:** `feat(web): panel con tabla, gráfico, vista del día y alarmas`
 

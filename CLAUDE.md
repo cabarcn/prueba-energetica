@@ -36,8 +36,8 @@ Actualiza esta sección al cerrar cada fase (usa `/cerrar-fase`).
 - [x] Fase 0 · Preparación del repositorio y entorno (16:30–17:06, 36 min)
 - [x] Fase 1 · Perfil de los datos (17:09–17:42, 33 min): `docs/perfil_datos.md`; se esperan 2 alarmas (EQ_02 temperatura alta 14:20 · 45 min; EQ_04 sin reporte 09:05 · 30 min). Decisiones 1, 6 y 10 cambiadas por el usuario
 - [x] Fase 2 · Detector completo con tests (18:08–18:44, 36 min): `python -m monitoreo detectar` imprime las 2 alarmas esperadas; 100 tests; cuadraturas 2 a 5 en verde
-- [ ] Fase 3 · API
-- [ ] Fase 4 · Panel
+- [x] Fase 3 · API (18:50–18:56, 6 min según el reloj del equipo): 6 endpoints con textos en lenguaje claro; cuadratura 6 en verde; 114 tests
+- [x] Fase 4 · Panel (18:57–19:07, 10 min según el reloj del equipo): `web/` (index.html, app.js, estilos.css) con Chart.js por CDN (decisión del usuario, con aviso y tabla de valores si no carga); revisado a 1440 y 375 px; cuadratura 7 en verde
 - [ ] Fase 5 · README, NOTAS, ensayo y entrega
 
 Pendientes externos: ninguno (CSV recibido en `data/`, fecha confirmada: domingo 13 a las 22:00).
@@ -47,7 +47,7 @@ Registro de tiempo (para `NOTAS.md`):
 | Sesión | Inicio | Fin | Fases | Minutos |
 | --- | --- | --- | --- | --- |
 | Diseño previo en claude.ai | 12-12-2026 | 12-12-2026 | análisis, skills, prototipo, arquitectura, plan | (anotar) |
-| Desarrollo 1 · Claude Code | 12-12-2026 16:30 | | 0 (16:30–17:06) · 1 (17:09–17:42) · 2 (18:08–18:44) | 36 + 33 + 36 = 105 |
+| Desarrollo 1 · Claude Code | 12-12-2026 16:30 | | 0 (16:30–17:06) · 1 (17:09–17:42) · 2 (18:08–18:44) · 3 (18:50–18:56) · 4 (18:57–19:07) | 36 + 33 + 36 + 6 + 10 = 121 |
 
 ## Stack (decidido)
 
@@ -195,7 +195,9 @@ Si el perfil del CSV real contradice alguna, se ajusta, se anota en `docs/arquit
 | `GET /api/lecturas?equipo=&desde=&hasta=` | Lecturas; por defecto, las últimas 2 horas |
 | `GET /api/alarmas?tipo=&equipo=` | Alarmas con inicio, fin, duración y si siguen activas |
 | `GET /api/reglas` | Reglas activas con nombre, descripción y parámetros |
-| `POST /api/procesar` | Vuelve a correr ETL y detección |
+| `POST /api/procesar` | Vuelve a correr ETL y detección; si las reglas tienen un error responde 400 con el mensaje y conserva los datos anteriores |
+
+Situación de cada equipo (igual que el prototipo): alarma en curso → «alarma» (o «sin_reporte» si la alarma es de ese tipo); si no, sin datos al final por más de `brecha_max_min` → «sin_reporte»; si no, última lectura apagado → «apagado»; si no, «normal». Los textos usan el nombre «Equipo N». `/api/lecturas` devuelve los huecos sin rellenar y el título del gráfico. La API vive en `monitoreo/api/main.py` (`crear_app`) y `monitoreo/api/textos.py`.
 
 ## Panel (llevar el prototipo a `web/`)
 
@@ -229,8 +231,9 @@ Estilo: fuente IBM Plex Sans; tinta `#14212B`, texto secundario `#5A6773`, fondo
   - **Autor único: `cabarca`**, con el correo privado de GitHub `221593453+cabarcn@users.noreply.github.com` (configurado solo en este repo). **Sin líneas `Co-Authored-By` ni firmas de asistentes** en commits ni en MR.
   - En local se hacen todos los commits necesarios en la rama `desarrollo`, con Conventional Commits en español, uno por bloque (lista en `docs/plan.md`). Esta rama **nunca se sube**.
   - A GitHub se llega con **MR cortos**: un bloque revisable por MR (una fase o parte de una). Cada MR es una rama corta (`feat/...`, `docs/...`, `chore/...`) creada desde `origin/main` con **un solo commit unificado** (`git merge --squash desarrollo`), título Conventional Commits y cuerpo que resume los bloques incluidos.
-  - El MR lo abre y lo fusiona el usuario en GitHub con «Squash and merge»; Claude no fusiona. Requisito: en GitHub → Settings → Emails, «Keep my email addresses private» activado, para que la fusión web use el correo noreply. (El commit `7358f82` del MR 1 quedó con el Gmail como committer; el usuario decidió no reescribirlo.) Al sincronizar, revisa el committer del commit fusionado y avisa si vuelve a aparecer un correo personal.
-  - Después de fusionar: `git switch main`, `git pull`, `git switch desarrollo`, `git merge main` para alinear sin perder el historial local, y se borra la rama corta.
+  - **Integración (decidida por el usuario, 12-12 18:50):** el usuario abre y revisa el MR en GitHub, pero **no lo fusiona desde la web**. Cuando lo aprueba en el chat, Claude sube ese mismo commit a `main` por avance rápido (`git push origin <rama>:main`, nunca force push) y GitHub marca el MR como fusionado solo. Así autor y committer son siempre `cabarca` con noreply. Antes de subir, `git fetch` y verificar que `main` en GitHub no cambió; si cambió, rehacer la rama corta sobre `origin/main`.
+  - Antecedente: las fusiones web de los MR #1 y #2 dejaron el Gmail del usuario en `7358f82` (committer) y `037b3a7` (autor); el usuario decidió no reescribirlos.
+  - Después de integrar: `git switch main`, `git pull`, `git switch desarrollo`, `git merge main` para alinear sin perder el historial local, y se borran la rama corta local y la remota.
   - Propón el mensaje de cada commit y de cada MR, y haz cada commit y cada push solo cuando el usuario lo confirme.
 - **Nada privado en GitHub:** antes de cada push, revisa lo que se sube: sin correos personales, rutas locales (`C:\Users\...`), claves, tokens, `.env`, `.venv`, bases generadas ni configuración local de Claude Code. Si aparece algo, se detiene y se avisa.
 - **Al cerrar una fase:** `/cerrar-fase <n>` (tests, cuadraturas, estado, tiempo y commit).

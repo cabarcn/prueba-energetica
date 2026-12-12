@@ -3,6 +3,7 @@
 Comandos:
   perfilar <archivo>   perfil de calidad del CSV (Fase 1)
   detectar <archivo>   entregable 1: imprime una línea por alarma
+  servir               entregable 2: API y panel en http://localhost:8000
 
 `detectar` escribe las alarmas en la salida estándar con el formato pedido y
 el resumen de calidad en la salida de errores, así
@@ -84,6 +85,10 @@ def main(argv: list[str] | None = None) -> int:
     p_detectar.add_argument("--db", type=Path, default=RUTA_DB, help="base SQLite (por defecto data/monitoreo.db)")
     p_detectar.add_argument("--salida", type=Path, default=None, help="carpeta de salida (por defecto salida/)")
 
+    p_servir = sub.add_parser("servir", help="Inicia la API y el panel en http://localhost:8000")
+    p_servir.add_argument("--puerto", type=int, default=8000)
+    p_servir.add_argument("--host", default="127.0.0.1", help="por defecto solo este equipo (127.0.0.1)")
+
     args = parser.parse_args(argv)
 
     if args.comando == "perfilar":
@@ -92,6 +97,14 @@ def main(argv: list[str] | None = None) -> int:
         return perfilar(args.archivo)
     if args.comando == "detectar":
         return _detectar(args)
+    if args.comando == "servir":
+        import uvicorn
+
+        from monitoreo.api.main import app
+
+        print(f"Panel: http://localhost:{args.puerto}  ·  Documentación de la API: http://localhost:{args.puerto}/docs")
+        uvicorn.run(app, host=args.host, port=args.puerto, log_level="warning")
+        return 0
     return 1
 
 

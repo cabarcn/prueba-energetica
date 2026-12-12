@@ -115,6 +115,22 @@ Mensaje complementario enviado durante el mismo pedido:
 
 **Resultado (Fase 2 completa):** `python -m monitoreo detectar data/lecturas_24h.csv` imprime las 2 alarmas esperadas, 100 tests en verde y cuadraturas 2 a 5. Al sincronizar, la IA detectó que la fusión web de GitHub dejó el Gmail del usuario como committer de `7358f82`; el usuario decidió no reescribirlo y activar el correo privado antes de las próximas fusiones (regla anotada en `CLAUDE.md`). Bloque 2a: `pyproject.toml`, modelos, registro de tipos con los parámetros de `condicion_sostenida` y `sin_reporte`, `config.py`, `config/reglas.yaml`, `config/equipos.yaml` y 17 tests de configuración en verde.
 
+### 13. Inicio de la Fase 3 · 12-12-2026 18:50 · Claude Code (app de escritorio)
+
+**Propósito:** sincronizar con el MR #2 fusionado y empezar la API.
+
+> MR fusionado, sincroniza y empieza la fase 3
+
+**Resultado:** al sincronizar, la IA detectó que la fusión web del MR #2 dejó el Gmail del usuario como **autor** de `037b3a7`. El usuario decidió no reescribir los commits publicados y cambiar el flujo: él revisa el MR y Claude lo integra por avance rápido cuando él lo aprueba en el chat (regla en `CLAUDE.md`). Fase 3: API FastAPI con `GET /api/resumen`, `/api/equipos`, `/api/lecturas`, `/api/alarmas`, `/api/reglas` y `POST /api/procesar`, textos del prototipo con «Equipo N», 14 tests nuevos (114 en total) y cuadratura 6 comprobada en el servidor real.
+
+### 14. Inicio de la Fase 4 · 12-12-2026 · Claude Code (app de escritorio)
+
+**Propósito:** llevar el prototipo aprobado a `web/` conectado a la API.
+
+> Sí, sigue con 4
+
+**Resultado:** la IA propuso cambiar Chart.js por el SVG propio del prototipo (sin depender de internet); el usuario pidió que se lo explicara más claro y, con la explicación, **eligió mantener Chart.js** como dice `CLAUDE.md`. Para cubrir el riesgo, el panel avisa y muestra la tabla de valores si Chart.js no carga. Fase 4: panel en `web/` servido por la API, con todas las secciones del prototipo, botón «Volver a procesar» para la demo en vivo, estados de carga y error, y cuadratura 7 comprobada en el navegador (panel = API = consola).
+
 **Decisiones del usuario durante la Fase 2** (respondidas a preguntas de la IA, no son prompts propios):
 
 - Bloque 2b: se quitan `si`, `sí` y `no` como estados aceptados; la IA los había agregado por su cuenta y lo informó como suposición. El usuario pidió primero que se lo explicara más claro.

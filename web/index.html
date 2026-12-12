@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de refrigeración</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<!-- Gráfico de 2 horas: Chart.js y su plugin de anotaciones (CLAUDE.md, «Stack»). Si no cargan, el panel lo avisa y muestra los valores en tabla. -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js" defer></script>
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<div class="pagina">
+<div class="contenedor">
+
+<header class="encabezado">
+  <div class="marca">
+    <div class="logo" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="m4.9 6.5 14.2 11"/><path d="m19.1 6.5-14.2 11"/><path d="m9 4 3 2 3-2"/><path d="m9 20 3-2 3 2"/></svg>
+    </div>
+    <div>
+      <div class="titulo-panel">Panel de refrigeración</div>
+      <div class="chica" id="subtitulo">Equipos de refrigeración · una lectura cada 5 minutos</div>
+    </div>
+  </div>
+  <div class="pastillas" id="pastillas"></div>
+</header>
+
+<main id="contenido" aria-live="polite">
+  <section class="tarjeta esqueleto" aria-busy="true">
+    <div class="chica">Leyendo las lecturas de los equipos…</div>
+    <div class="hueso" style="height:28px;width:55%"></div>
+    <div class="fila"><div class="hueso" style="flex:1 1 560px;height:320px"></div><div class="hueso" style="flex:1 1 420px;height:320px"></div></div>
+    <div class="hueso" style="height:180px"></div>
+  </section>
+</main>
+
+</div>
+</div>
+</body>
+</html>
