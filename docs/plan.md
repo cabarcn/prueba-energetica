@@ -43,7 +43,7 @@ Deja listo el lugar de trabajo para que cada paso quede registrado desde el prim
 - [x] Copiar `lecturas_24h.csv` a `data/`
 - [x] Crear `docs/prompts.md` y anotar desde aquí cada prompt con hora y propósito
 - [x] Anotar la hora de inicio para el tiempo real de `NOTAS.md` (12-12-2026 16:30)
-- [ ] Rama local `desarrollo` y commit inicial en `main` de GitHub (base para los MR)
+- [x] Rama local `desarrollo` y commit inicial en `main` de GitHub (base para los MR)
 
 **Regla de commits:** autor único `cabarca`, sin coautores. Los commits de cada bloque se hacen en la rama local `desarrollo`, que no se sube. A GitHub se llega con MR cortos: una rama corta por bloque con un solo commit unificado (`git merge --squash desarrollo`), que el usuario revisa y fusiona. Antes de cada push se revisa que no vaya nada privado. Detalle en `CLAUDE.md`.
 
@@ -53,10 +53,10 @@ Deja listo el lugar de trabajo para que cada paso quede registrado desde el prim
 
 Convierte el archivo en números conocidos y fija cuántas alarmas debería encontrar el motor.
 
-- [ ] Escribir y correr el perfilado: filas por equipo, rango horario, nulos, duplicados por equipo y hora, formatos de estado y decimales, brechas mayores a 5 y a 15 minutos, rachas sobre 8 °C con su duración
-- [ ] Revisar a mano dos o tres casos de cada alarma esperada
-- [ ] Contrastar el perfil con las nueve decisiones de semántica y ajustar las que el dato contradiga
-- [ ] Escribir `docs/perfil_datos.md` con el número esperado de alarmas por tipo
+- [x] Escribir y correr el perfilado: filas por equipo, rango horario, nulos, duplicados por equipo y hora, formatos de estado y decimales, brechas mayores a 5 y a 15 minutos, rachas sobre 8 °C con su duración
+- [x] Revisar a mano dos o tres casos de cada alarma esperada
+- [x] Contrastar el perfil con las nueve decisiones de semántica y ajustar las que el dato contradiga (el usuario cambió la 1 y la 6 y agregó la 10)
+- [x] Escribir `docs/perfil_datos.md` con el número esperado de alarmas por tipo
 
 **Listo cuando:** se sabe cuántas alarmas de cada tipo hay, antes de programar el motor. **Commit:** `docs: perfil de datos y decisiones de semántica`
 
@@ -103,7 +103,7 @@ Entrega el primer punto del enunciado de punta a punta: del CSV a la consola, co
 
 Prompt para el asistente (bloque 2c):
 
-> Implementa el tipo de regla condicion_sostenida en monitoreo/motor/tipos/, con el contrato evaluar(lecturas, parametros, regla) -> list[Alarma] y registrado con @registrar_tipo. Reglas: inicio = primera lectura que cumple la condición; fin = última lectura seguida que la cumple; duración = fin − inicio; una brecha mayor a max_hueco_min corta la racha; una racha abierta al final se marca en_curso. Los operadores salen de una lista cerrada con el módulo operator, nunca eval. Escribe primero los tests (30 min exactos no alarma, 35 sí, un hueco de 20 min corta la racha, una racha al final queda en curso) y después el código.
+> Implementa el tipo de regla condicion_sostenida en monitoreo/motor/tipos/, con el contrato evaluar(lecturas, parametros, regla) -> list[Alarma] y registrado con @registrar_tipo. Reglas: cada lectura vale intervalo_lectura_min (5); inicio = primera lectura que cumple la condición; duración = (última lectura seguida que la cumple − primera) + intervalo; un hueco hasta max_hueco_min se cuenta en el tramo y uno mayor corta la racha; una racha abierta al final se marca en_curso. Los operadores salen de una lista cerrada con el módulo operator, nunca eval. Escribe primero los tests (6 lecturas = 30 min no alarma, 7 = 35 sí, una lectura faltante dentro de la racha se cuenta, un hueco de 20 min corta la racha, una racha al final queda en curso) y después el código.
 
 ## Fase 3 · API (domingo 10:00–10:30)
 

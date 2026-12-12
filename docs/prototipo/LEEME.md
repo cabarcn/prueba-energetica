@@ -1,6 +1,6 @@
 # Prototipo del panel
 
-`panel.dc.html` es el prototipo interactivo aprobado, hecho con datos simulados (EQ-01 a EQ-05). Versión navegable: https://claude.ai/artifact/6P6VKdd49uKaWfziwdgJPA
+`panel.dc.html` es el prototipo interactivo aprobado, hecho con datos simulados (EQ_01 a EQ_05). Versión navegable: https://claude.ai/artifact/6P6VKdd49uKaWfziwdgJPA
 
 Es una referencia de diseño, no código para copiar tal cual: está escrito en un formato de componente de diseño, no en HTML plano. Para llevarlo a `web/`:
 
@@ -30,3 +30,5 @@ Es una referencia de diseño, no código para copiar tal cual: está escrito en 
 
 - En el prototipo, la consola muestra el tipo del motor (`temperatura_alta`); el detector real imprime el `id` de la regla (`temperatura_alta_sostenida`).
 - Los equipos, horas y alarmas cambiarán con los datos reales.
+- El prototipo calcula duraciones con la regla anterior (primera a última lectura). El motor real usa las decisiones 1 y 6 de `CLAUDE.md`: cada lectura vale 5 min y «sin reporte» cuenta el tiempo sin datos.
+- El panel real muestra «Equipo 1» a «Equipo 5» (desde `config/equipos.yaml`) con el código `EQ_01` en pequeño.

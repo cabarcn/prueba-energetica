@@ -82,6 +82,31 @@ Mensaje complementario enviado durante el mismo pedido:
 
 **Resultado:** autor único `cabarca` con el correo privado de GitHub (noreply) configurado solo en este repositorio y sin líneas de coautoría; flujo de MR cortos (una rama corta por bloque con un solo commit unificado, revisada y fusionada en GitHub); revisión del repositorio en busca de datos privados antes de subir; commit inicial rehecho.
 
+### 9. Inicio de la Fase 1 · 12-12-2026 17:09 · Claude Code (app de escritorio)
+
+**Propósito:** perfilar el CSV real y fijar cuántas alarmas debería haber, consultando cada duda o ambigüedad en vez de suponerla.
+
+> s, empieza fase 1. no debes alucinar si tienes dudas o existe ambigüedades, consúltamelas, yo decido
+
+**Resultado:** comando `python -m monitoreo perfilar` (solo biblioteca estándar) y perfil del CSV real: archivo limpio, 6 lecturas faltantes en EQ_04 y 9 lecturas sobre 8 °C en EQ_02. La IA no decidió sola: presentó tres dudas al usuario antes de escribir el perfil.
+
+### 10. Volver al enunciado antes de decidir · 12-12-2026 17:14 · Claude Code (app de escritorio)
+
+**Propósito:** que las tres dudas del perfil (duración de EQ_02, inicio y duración de EQ_04, nombre de los equipos) se contrasten con el texto del enunciado antes de que el usuario decida.
+
+> antes de responderte, necesito que leas el documento donde aparecen todo lo solicitado y condiciones que se deben cumplir se llama "ENUNCIADO.md" y esta en la carpeta raiz
+
+**Resultado:** enunciado leído y contrastado; idéntico a `docs/enunciado.md`. Se presentaron las tres dudas con lo que dice el texto de cada una.
+
+### 11. Decisiones de semántica y nombres de equipos · 12-12-2026 17:31 · Claude Code (app de escritorio)
+
+**Propósito:** que el usuario fije cómo se cuenta el tiempo en las dos alarmas y cómo se nombran los equipos.
+
+> 1) deben ser sobre los 8 degC por mas de 30 minutos, que quiere decir esto, las lectura
+>   van cada 5 minutos, y cuando estas suman un total de 30 minutos con una temperatura por sobrer los >8 degC se cumple la condicion de Temperatura alta sostenida. 2) Recuerda que las lecturas van cada 5 minutos. Para que se cumpla la condición de un equipo sin reportes, debería existir una diferencia de 3 lecturas o más que sumen más de 15 minutos y no exista registro de lectura. Eso se le llama equipo sin reporte. 3) Corrige efectivamente los datos que aparezcan con EQ-medio01 a EQ-01, tal cual como vienen en el archivo CSV. Para poder tener una visual más clara, Necesito renombrar los equipos a un nombre más genérico y más entendible para que la persona que lo va a leer lo pueda comprender. Es por eso que a los equipos debes renombrarlos con un nombre generalizado.
+
+**Resultado:** códigos corregidos a `EQ_01` en todos los documentos. La IA pidió confirmar cuatro bordes y el usuario decidió: 6 lecturas (30 min) no alarman, se necesitan 7; sin reporte con inicio en la primera lectura faltante y duración = tiempo sin datos (EQ_04: 09:05, 30 min; pidió reformular la pregunta y se mostró la línea de tiempo); un hueco corto dentro de una racha se cuenta en el tramo; nombres «Equipo 1» a «Equipo 5» solo en el panel, en `config/equipos.yaml`. Resultado esperado en `docs/perfil_datos.md`: 2 alarmas. **Candidato para `NOTAS.md`:** muestra cómo se corrigió la semántica que había propuesto la IA (40 → 45 min y 09:00 · 35 → 09:05 · 30).
+
 ---
 
 ## Candidatos para `NOTAS.md`

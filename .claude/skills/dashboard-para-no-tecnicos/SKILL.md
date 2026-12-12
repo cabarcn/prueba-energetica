@@ -20,7 +20,7 @@ Complementa a `diseno-ux-senior` (proceso, estados y accesibilidad) y a la skill
 ## Lenguaje
 
 - Sin nombres de columnas ni jerga: «Hora de la última lectura», no `timestamp`; «Encendido» y «Apagado», no `on` y `off`; «Sin reporte desde las 14:20», no `gap`.
-- Cada alarma es una oración: «EQ-03 estuvo sobre 8 °C durante 45 min (21:10 a 21:55)».
+- Cada alarma es una oración: «EQ_03 estuvo sobre 8 °C durante 45 min (21:10 a 21:55)».
 - Unidades siempre visibles (°C, min). Formato es-CL: coma decimal (4,8 °C), 24 horas (14:30) y el mes en palabras cuando ayude (12 dic).
 - Distingue la hora del dato de la hora de actualización del panel.
 - Duraciones humanas: «1 h 15 min», no «75».
@@ -37,7 +37,7 @@ Complementa a `diseno-ux-senior` (proceso, estados y accesibilidad) y a la skill
 - Periodos en alarma sombreados suavemente. Los huecos sin datos cortan la línea y se rotulan «sin datos»; nunca se interpolan.
 - El eje Y incluye el límite aunque los datos no lleguen a él.
 - Tooltip en lenguaje claro, también accesible con teclado, y una tabla equivalente disponible.
-- El título del gráfico dice la conclusión, no solo la variable: «EQ-03 superó el límite 1 vez en las últimas 2 horas».
+- El título del gráfico dice la conclusión, no solo la variable: «EQ_03 superó el límite 1 vez en las últimas 2 horas».
 - Vista del día como franja de calor (24 h × entidades): escala secuencial de un solo tono para el rango normal, color crítico solo sobre el límite, gris rayado sin datos y leyenda de escala visible.
 
 ## Interacción con propósito
