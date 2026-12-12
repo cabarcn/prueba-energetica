@@ -1,0 +1,264 @@
+# CLAUDE.md · Monitoreo de refrigeración (prueba técnica Full Stack)
+
+Este archivo es el contexto permanente del proyecto. Léelo completo al iniciar cada sesión y actualiza la sección «Estado actual» al cerrar cada fase. Todo lo que está aquí ya fue decidido: no lo vuelvas a preguntar ni a rediscutir salvo que el usuario lo pida o los datos reales lo contradigan.
+
+## Qué es
+
+Prueba técnica para el cargo de Full Stack Developer en Energetika. Es una versión reducida de una plataforma que monitorea equipos de refrigeración en locales comerciales. Enunciado completo: `docs/enunciado.md`.
+
+Se entregan tres cosas:
+
+1. **Detector de alarmas (script).** Lee `data/lecturas_24h.csv` (24 h, 5 equipos, una lectura cada 5 min, columnas `timestamp, equipo_id, temperatura_c, estado`) y detecta dos alarmas:
+   - **Temperatura alta sostenida:** temperatura > 8 °C por más de 30 minutos continuos.
+   - **Equipo sin reporte:** más de 15 minutos entre dos lecturas consecutivas del mismo equipo.
+   - Salida: una línea por alarma con el formato exacto `equipo_id | tipo_alarma | inicio | duracion_min`.
+   - Las reglas viven en un archivo de configuración, nunca como números dentro del motor. Agregar una regla debe ser fácil.
+2. **Panel web.** Tabla con el último estado de cada equipo (equipo, última temperatura, estado, hora de la última lectura), gráfico de temperatura de las últimas 2 horas con selector de equipo y, como extra, la lista de alarmas.
+3. **`NOTAS.md`** (máximo una página): decisiones y por qué, copia textual de 2 prompts reales hechos a la IA, lo más difícil y el tiempo real.
+
+Quienes evalúan pueden no ser técnicos: el panel y los textos deben entenderse sin saber programar.
+
+## Plazos y sesión en vivo
+
+- **Entrega (confirmada):** **domingo 13 de diciembre de 2026 a las 22:00** (el enunciado decía «domingo 14», que en 2026 cae lunes). Meta interna: entregar el domingo antes de las 13:00.
+- **Formato:** link al repositorio público https://github.com/cabarcn/prueba-energetica (revisan el historial de commits).
+- **Sesión en vivo por Teams (30 a 45 min):** mostrar la entrega funcionando, **agregar una regla nueva en vivo usando el asistente de IA** y 10 minutos de preguntas técnicas.
+- **Tiempo máximo:** 5 horas de trabajo. El plan usa 4 h 55 min. Si se pasa, se detiene y se documenta lo pendiente.
+
+## Estado actual
+
+Actualiza esta sección al cerrar cada fase (usa `/cerrar-fase`).
+
+- [x] Enunciado analizado y ambigüedades decididas (sección «Decisiones de semántica»)
+- [x] Prototipo del panel: `docs/prototipo/`
+- [x] Arquitectura: `docs/arquitectura.md`
+- [x] Plan de desarrollo: `docs/plan.md`
+- [ ] Fase 0 · Preparación del repositorio y entorno
+- [ ] Fase 1 · Perfil de los datos (**bloqueada hasta tener `data/lecturas_24h.csv`**)
+- [ ] Fase 2 · Detector completo con tests
+- [ ] Fase 3 · API
+- [ ] Fase 4 · Panel
+- [ ] Fase 5 · README, NOTAS, ensayo y entrega
+
+Pendientes externos: ninguno (CSV recibido en `data/`, fecha confirmada: domingo 13 a las 22:00).
+
+Registro de tiempo (para `NOTAS.md`):
+
+| Sesión | Inicio | Fin | Fases | Minutos |
+| --- | --- | --- | --- | --- |
+| Diseño previo en claude.ai | 12-12-2026 | 12-12-2026 | análisis, skills, prototipo, arquitectura, plan | (anotar) |
+| Desarrollo 1 · Claude Code | 12-12-2026 16:30 | | 0 | |
+
+## Stack (decidido)
+
+| Pieza | Elección | Motivo |
+| --- | --- | --- |
+| ETL y motor | Python 3.11+ | Natural para series de tiempo; tipado con dataclasses y pydantic |
+| Base de datos | SQLite en `data/monitoreo.db` | SQL real (vistas, funciones de ventana) sin instalar servidor |
+| Configuración de reglas | `config/reglas.yaml` validado con pydantic | Legible por personas, con comentarios y errores claros |
+| API | FastAPI + uvicorn | Contratos tipados y documentación automática en `/docs` |
+| Interfaz | `web/index.html` + JS en módulos, sin compilación; Chart.js + chartjs-plugin-annotation por CDN; SVG propio para la vista del día | Se sirve desde la misma API; cero build |
+| Pruebas | pytest | Fixtures escritas a mano para cada caso borde |
+| Ejecución | `python -m monitoreo <comando>` | Igual en Windows, macOS y Linux (sin Makefile) |
+
+Descartado a propósito: Laravel, React, MySQL o PostgreSQL (costo de instalación y riesgo en la demo para una prueba de 5 horas). No cambies el stack sin preguntar.
+
+## Comandos
+
+```bash
+pip install -e .                                          # instalar
+python -m monitoreo perfilar data/lecturas_24h.csv        # perfil de datos
+python -m monitoreo detectar data/lecturas_24h.csv        # entregable 1
+python -m monitoreo servir                                # entregable 2 → http://localhost:8000
+pytest                                                    # pruebas
+```
+
+## Estructura del repositorio
+
+```
+monitoreo-refrigeracion/
+├── CLAUDE.md  README.md  NOTAS.md  pyproject.toml
+├── .claude/skills/        # skills del proyecto
+├── .claude/commands/      # /agregar-regla, /cerrar-fase
+├── config/reglas.yaml
+├── data/lecturas_24h.csv  (monitoreo.db se genera)
+├── monitoreo/
+│   ├── __main__.py        # comandos: perfilar | detectar | servir
+│   ├── config.py          # carga y valida reglas.yaml
+│   ├── etl/               # extraer.py, validar.py, cargar.py
+│   ├── db/                # schema.sql, repositorio.py
+│   ├── motor/             # modelos.py, registro.py, motor.py
+│   │   └── tipos/         # condicion_sostenida.py, sin_reporte.py
+│   ├── salida/consola.py
+│   └── api/main.py
+├── web/                   # index.html, app.js, estilos.css
+├── salida/                # alarmas.csv y alarmas.json (generados)
+├── docs/                  # enunciado, arquitectura, plan, prompts, prototipo, perfil_datos
+└── tests/
+```
+
+## Arquitectura en breve
+
+```
+lecturas_24h.csv ─► ETL ─────────────────► SQLite ───────────► API FastAPI ─► Panel web
+                     │ lecturas limpias      ▲ alarmas
+                     ▼                       │
+reglas.yaml ──────► Motor de reglas ─────────┘
+                     └──► Salidas: consola, salida/alarmas.csv, salida/alarmas.json
+```
+
+- **Dominio sin entrada ni salida:** `motor/` recibe lecturas y devuelve alarmas; no sabe de CSV, SQL ni HTTP. Se prueba sin archivos.
+- **Reglas como datos:** el motor solo conoce un registro de tipos; umbrales y duraciones vienen de `reglas.yaml`.
+- **Idempotencia:** cada ejecución reemplaza lecturas y alarmas en una sola transacción; correr dos veces da lo mismo.
+- **Cuadraturas:** cada etapa de datos termina con un número que debe coincidir con la anterior (tabla en `docs/plan.md`). Si no cuadra, no se avanza.
+- **La API corre el proceso al iniciar** y `POST /api/procesar` lo repite, para que una regla agregada en vivo aparezca sin reiniciar.
+
+Detalle completo (SQL, endpoints, ejemplo de respuesta, pruebas, riesgos): `docs/arquitectura.md`.
+
+## Motor de reglas
+
+```yaml
+# config/reglas.yaml
+reglas:
+  - id: temperatura_alta_sostenida
+    nombre: Temperatura alta sostenida
+    descripcion: Avisa si un equipo pasa más de 30 minutos seguidos sobre 8 °C.
+    tipo: condicion_sostenida
+    severidad: alta
+    activa: true
+    parametros:
+      campo: temperatura_c
+      operador: ">"
+      valor: 8
+      duracion_min: 30
+      operador_duracion: ">"
+      max_hueco_min: 15        # un hueco mayor corta la racha
+
+  - id: equipo_sin_reporte
+    nombre: Equipo sin reporte
+    descripcion: Avisa si pasan más de 15 minutos entre dos lecturas seguidas.
+    tipo: sin_reporte
+    severidad: media
+    activa: true
+    parametros:
+      brecha_max_min: 15
+```
+
+- Contrato de cada tipo: `evaluar(lecturas: list[Lectura], parametros: BaseModel, regla: Regla) -> list[Alarma]`, con una clase interna `Parametros` (pydantic) que valida el YAML.
+- Registro: decorador `@registrar_tipo("nombre")` en `motor/registro.py`; `motor/motor.py` recorre reglas activas × equipos y ordena por `(inicio, equipo_id)`.
+- Operadores: lista cerrada `>`, `>=`, `<`, `<=`, `==`, `!=` mapeada al módulo `operator`. **Nunca `eval`.**
+- Configuración inválida (tipo inexistente, parámetro faltante u operador fuera de la lista): el programa se detiene con un error que nombra la regla y el campo.
+- `tipo_alarma` en la salida = `id` de la regla (por ejemplo, `temperatura_alta_sostenida`), así una regla nueva se distingue sola.
+
+Cómo se agrega una regla (ensayar los cuatro casos antes de la sesión en vivo; usar `/agregar-regla`):
+
+| Pedido | Qué se toca |
+| --- | --- |
+| Temperatura bajo 0 °C por más de 20 min | Solo `reglas.yaml`: `condicion_sostenida`, `operador: "<"`, `valor: 0`, `duracion_min: 20` |
+| Equipo apagado más de 60 min | Solo `reglas.yaml`: `condicion_sostenida`, `campo: estado`, `operador: "=="`, `valor: "off"` |
+| Temperatura alta solo con el equipo encendido | Solo `reglas.yaml`: parámetro opcional `solo_si_estado: on` |
+| Subida brusca (más de 3 °C en 10 min) | Tipo nuevo: `motor/tipos/variacion_brusca.py` + su test + entrada en `reglas.yaml` |
+
+## Decisiones de semántica (cerradas)
+
+1. **Duración de temperatura alta:** inicio = primera lectura > 8 °C; fin = última lectura seguida > 8 °C; duración = fin − inicio. Con lecturas cada 5 min, 7 lecturas seguidas suman 30 min (sin alarma) y 8 suman 35 (alarma).
+2. **«Más de»:** comparación estricta en valor y duración (`>`), configurable con `operador` y `operador_duracion`. Exactamente 8,0 °C no cuenta.
+3. **Hueco dentro de una racha:** una brecha mayor a `max_hueco_min` (15) corta la racha en dos.
+4. **Temperatura alta con el equipo apagado:** cuenta igual; filtro opcional `solo_si_estado`.
+5. **Racha abierta al final del archivo:** se reporta como alarma `en_curso` con duración hasta la última lectura.
+6. **Sin reporte:** inicio = última lectura antes del hueco; duración = diferencia total entre las dos lecturas. Exactamente 15 min no alarma.
+7. **Equipo que deja de reportar antes del fin del archivo:** no se reporta por defecto; parámetro opcional `incluir_final`.
+8. **«Últimas 2 horas»:** se cuentan desde la última lectura del archivo, no desde el reloj (datos históricos).
+9. **Zona horaria:** hora local tal como viene en el CSV, sin conversión; el panel lo indica.
+
+Si el perfil del CSV real contradice alguna, se ajusta, se anota en `docs/arquitectura.md` y se menciona en `NOTAS.md` como «lo que me hizo repensar algo».
+
+## Datos y ETL
+
+- Etapas: perfilar → validar y limpiar → cargar → detectar → publicar → exponer → visualizar. Cada una con su cuadratura (`docs/plan.md`).
+- Validación por fila: columnas presentes, hora legible, temperatura numérica (acepta coma decimal) entre −40 y 60 °C, estado conocido. Lo que falla va a la tabla `rechazos` con su motivo; nada se descarta en silencio.
+- Estado normalizado a `on`/`off` (acepta `ON`, `On`, `1`, `true`, `encendido` y equivalentes).
+- Duplicado exacto → se conserva uno; misma clave con valores distintos → se conserva el primero y se registra el conflicto.
+- Antes de programar el motor se anota en `docs/perfil_datos.md` cuántas alarmas de cada tipo debería haber. El motor no está terminado hasta que coincide.
+- Tablas: `ejecuciones`, `lecturas (PK equipo_id, ts)`, `rechazos`, `alarmas`; vista `v_ultimo_estado`. SQL completo en `docs/arquitectura.md`.
+
+## API
+
+| Ruta | Devuelve |
+| --- | --- |
+| `GET /api/resumen` | Veredicto en una frase, conteos y rango horario del archivo |
+| `GET /api/equipos` | Último estado por equipo y su situación, con textos en lenguaje claro |
+| `GET /api/lecturas?equipo=&desde=&hasta=` | Lecturas; por defecto, las últimas 2 horas |
+| `GET /api/alarmas?tipo=&equipo=` | Alarmas con inicio, fin, duración y si siguen activas |
+| `GET /api/reglas` | Reglas activas con nombre, descripción y parámetros |
+| `POST /api/procesar` | Vuelve a correr ETL y detección |
+
+## Panel (llevar el prototipo a `web/`)
+
+Prototipo aprobado: `docs/prototipo/panel.dc.html` (cómo leerlo: `docs/prototipo/LEEME.md`). Secciones, de arriba abajo:
+
+1. Encabezado con rango de datos y hora de la última lectura.
+2. **Veredicto en una frase** («1 equipo necesita atención ahora») con 3 cifras: alarmas del día, equipos con alguna alarma, tiempo total en alarma.
+3. **Tabla de estado** (equipo, situación con icono + palabra, temperatura, estado, última lectura, minigráfico de 2 h) **y gráfico de 2 horas**, con la selección de equipo compartida entre ambos. El gráfico muestra la línea discontinua «Límite 8 °C», periodos en alarma sombreados, cortes con rayado «Sin datos» donde faltan lecturas (nunca interpolar), tooltip con teclado y botón «Ver valores en tabla». El título del gráfico dice la conclusión.
+4. **Vista del día:** franja de 24 h por equipo; colores: normal `#A9C6DE`, sobre 8 °C sin alarma `#E9A23B`, alarma temperatura `#C8352E`, alarma sin reporte rayado gris, lectura faltante `#EEF1F4`.
+5. **Alarmas detectadas** como oraciones («EQ-02 estuvo 45 min sobre 8 °C, de 14:05 a 14:50»), filtro por tipo, botón «Ver en el gráfico» y «Ver como texto» con el formato de consola.
+6. **Reglas que vigilan los equipos**, generadas desde `/api/reglas`, con «Ver cómo está escrita» (YAML).
+7. Estados de carga y error con «Reintentar».
+
+Estilo: fuente IBM Plex Sans; tinta `#14212B`, texto secundario `#5A6773`, fondo `#F3F5F7`, tarjetas blancas con borde `#E3E8EC` y radio 12 px, acento `#1F5F8B`. Estados: normal `#E5F3EB`/`#17663F`, alta `#FBE7E5`/`#A32A23`, sin reporte `#FFF1D6`/`#7A4E00`, apagado `#EDF0F3`/`#46525D`. El estado nunca depende solo del color. Formato es-CL: coma decimal (4,8 °C), 24 horas, duraciones «1 h 15 min». Sin términos técnicos visibles (nada de `timestamp`, `on/off`, `gap`).
+
+## Convenciones de código
+
+- Nombres de dominio en español (`lectura`, `alarma`, `regla`, `equipo`); términos técnicos estándar en inglés cuando corresponda.
+- Type hints en todo; `dataclass` para modelos internos y pydantic para validar configuración.
+- Funciones puras en `motor/` y `etl/validar.py`; la entrada y salida en adaptadores.
+- Sin números mágicos en el motor: todo umbral sale de `reglas.yaml`.
+- Mensajes de error que dicen qué pasó y cómo corregirlo (regla, campo o fila). Nunca silenciar excepciones.
+- Tests del motor primero, con lecturas escritas a mano; un test por decisión de semántica.
+
+## Cómo trabajar en este repo
+
+- **Antes de cada fase:** lee su sección en `docs/plan.md`, propone los pasos y avanza en bloques pequeños.
+- **Skills del proyecto:** `entrega-senior-por-fases` (método y entrega), `etl-motor-reglas-telemetria` (datos, ETL, motor, pruebas) y `dashboard-para-no-tecnicos` (panel). Úsalas según la fase.
+- **Registro de prompts (obligatorio para `NOTAS.md`):** cada vez que el usuario pida una tarea nueva, agrega en `docs/prompts.md` su texto literal (sin corregir), fecha, hora y propósito, antes de empezar a trabajar.
+- **Commits y MR (reglas del usuario):**
+  - **Autor único: `cabarca`**, con el correo privado de GitHub `221593453+cabarcn@users.noreply.github.com` (configurado solo en este repo). **Sin líneas `Co-Authored-By` ni firmas de asistentes** en commits ni en MR.
+  - En local se hacen todos los commits necesarios en la rama `desarrollo`, con Conventional Commits en español, uno por bloque (lista en `docs/plan.md`). Esta rama **nunca se sube**.
+  - A GitHub se llega con **MR cortos**: un bloque revisable por MR (una fase o parte de una). Cada MR es una rama corta (`feat/...`, `docs/...`, `chore/...`) creada desde `origin/main` con **un solo commit unificado** (`git merge --squash desarrollo`), título Conventional Commits y cuerpo que resume los bloques incluidos.
+  - El MR lo abre y lo fusiona el usuario en GitHub; Claude no fusiona. Después: `git switch main`, `git pull`, `git switch desarrollo`, `git merge main` para alinear sin perder el historial local, y se borra la rama corta.
+  - Propón el mensaje de cada commit y de cada MR, y haz cada commit y cada push solo cuando el usuario lo confirme.
+- **Nada privado en GitHub:** antes de cada push, revisa lo que se sube: sin correos personales, rutas locales (`C:\Users\...`), claves, tokens, `.env`, `.venv`, bases generadas ni configuración local de Claude Code. Si aparece algo, se detiene y se avisa.
+- **Al cerrar una fase:** `/cerrar-fase <n>` (tests, cuadraturas, estado, tiempo y commit).
+- **Control de tiempo:** si una fase supera en 50 % su tiempo, avisa y propone recortar en este orden: filtros de alarmas, vista del día, lista de alarmas en el panel. Nunca se recorta el detector ni la tabla con el gráfico.
+- **Si falta el CSV:** avanza la Fase 2 con lecturas de prueba escritas a mano en los tests, marcadas como tales; no inventes un archivo de datos.
+
+## Qué no hacer
+
+- No agregar frameworks de frontend, paso de compilación, Docker ni bases de datos con servidor.
+- No interpolar ni rellenar lecturas faltantes.
+- No escribir umbrales ni duraciones dentro del motor.
+- No ampliar el alcance: sin autenticación, sin tiempo real, sin despliegue en la nube.
+- No modificar `docs/enunciado.md`.
+
+## Sesión en vivo (guion de 5 minutos)
+
+1. El problema en una frase.
+2. Panel: veredicto, alarma activa y su gráfico.
+3. Consola: la misma lista de alarmas en el formato pedido.
+4. Por dentro: diagrama de arquitectura y `reglas.yaml`.
+5. Agregar la regla que pidan con `/agregar-regla` y `POST /api/procesar`.
+
+Respuestas preparadas: por qué este stack, cómo escalaría a miles de equipos (ingesta por streaming, base de series de tiempo, evaluación incremental por ventana, motor sin cambios), qué haría con más tiempo y cómo lo probé.
+
+## Documentos
+
+| Archivo | Contenido |
+| --- | --- |
+| `docs/enunciado.md` | Enunciado original |
+| `docs/arquitectura.md` | Arquitectura completa: stack, SQL, ETL, motor, semántica, API, pruebas, riesgos |
+| `docs/plan.md` | Plan por fases con tareas, cuadraturas, prompts sugeridos y contingencias |
+| `docs/prompts.md` | Bitácora de prompts reales (fuente para `NOTAS.md`) |
+| `docs/prototipo/` | Prototipo del panel y cómo leerlo |
+| `docs/perfil_datos.md` | Se crea en la Fase 1 |
+
+Versiones vivas de la arquitectura y el plan: https://claude.ai/artifact/G1wuwLEKMdiUuFMZU5e5AE · prototipo interactivo: https://claude.ai/artifact/6P6VKdd49uKaWfziwdgJPA

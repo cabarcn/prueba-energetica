@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Generados por el detector
+data/monitoreo.db
+salida/
+
+# Entorno y sistema
+.env
+.DS_Store
+Thumbs.db
+
+# Configuración local de Claude Code (las skills y comandos sí se suben)
+.claude/settings.local.json

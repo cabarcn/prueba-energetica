@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel de refrigeración</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F5F7}
+a{color:#1F5F8B}a:hover{color:#174A6D}
+button{font:inherit}
+button:focus-visible,a:focus-visible,svg:focus-visible{outline:2px solid #1F5F8B;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{border-bottom:1px solid #E3E8EC;padding:10px 12px;text-align:left;vertical-align:middle}
+.t thead th{font-size:12.5px;font-weight:600;color:#5A6773;background:#F8FAFB}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.num{font-variant-numeric:tabular-nums}
+code,pre{font-family:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div style="font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:#14212B;background:#F3F5F7;min-height:100vh;box-sizing:border-box;padding:24px 20px 40px">
+<div style="max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:20px">
+
+<header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<div style="display:flex;align-items:center;gap:12px">
+<div aria-hidden="true" style="width:40px;height:40px;border-radius:10px;background:#14212B;color:#FFFFFF;display:flex;align-items:center;justify-content:center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="m4.9 6.5 14.2 11"></path><path d="m19.1 6.5-14.2 11"></path><path d="m9 4 3 2 3-2"></path><path d="m9 20 3-2 3 2"></path></svg>
+</div>
+<div>
+<div style="font-size:19px;font-weight:600;line-height:1.2">Panel de refrigeración</div>
+<div style="font-size:13px;color:#5A6773;margin-top:2px">5 equipos · una lectura cada 5 minutos</div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px">
+<span style="padding:5px 10px;border-radius:999px;background:#FFF1D6;color:#7A4E00;font-weight:600">Prototipo con datos simulados</span>
+<span style="padding:5px 10px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E8EC;color:#3D4A55">Día completo · 00:00 a 23:55</span>
+<span style="padding:5px 10px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E8EC;color:#3D4A55">Última lectura <strong class="num" style="color:#14212B">23:55</strong></span>
+</div>
+</header>
+
+<sc-if value="{{isLoad}}" hint-placeholder-val="{{false}}">
+<section aria-busy="true" style="background:#FFFFFF;border:1px solid #E3E8EC;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div style="font-size:15px;color:#5A6773">Leyendo las lecturas de los 5 equipos…</div>
+<div style="height:28px;width:55%;border-radius:6px;background:#E9EDF1"></div>
+<div style="display:flex;gap:16px;flex-wrap:wrap"><div style="flex:1 1 560px;height:320px;border-radius:10px;background:#EEF1F4"></div><div style="flex:1 1 420px;height:320px;border-radius:10px;background:#EEF1F4"></div></div>
+<div style="height:180px;border-radius:10px;background:#EEF1F4"></div>
+</section>
+</sc-if>
+
+<sc-if value="{{isErr}}" hint-placeholder-val="{{false}}">
+<section role="alert" style="background:#FFFFFF;border:1px solid #F1C5C1;border-radius:12px;padding:24px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+<div aria-hidden="true" style="width:44px;height:44px;border-radius:10px;background:#FBE7E5;color:#A32A23;display:flex;align-items:center;justify-content:center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+</div>
+<div style="flex:1 1 420px;min-width:0">
+<h1 style="margin:0;font-size:22px;font-weight:600">No pudimos leer el archivo de lecturas</h1>
+<p style="margin:6px 0 14px;font-size:15px;line-height:1.5;color:#3D4A55">Revisa que <code>lecturas_24h.csv</code> esté en la carpeta <code>data/</code> y que tenga las columnas timestamp, equipo_id, temperatura_c y estado. Luego vuelve a intentarlo.</p>
+<button onClick="{{retry}}" style="min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#14212B;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer">Reintentar</button>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{isData}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:20px">
+
+<section aria-labelledby="veredicto" style="background:#FFFFFF;border:1px solid #E3E8EC;border-radius:12px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between">
+<div style="display:flex;gap:16px;align-items:flex-start;flex:1 1 520px;min-width:0">
+<div aria-hidden="true" style="flex:0 0 48px;width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{vBg}};color:{{vFg}}">
+<sc-if value="{{vAlert}}" hint-placeholder-val="{{true}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg></sc-if>
+<sc-if value="{{vOk}}" hint-placeholder-val="{{false}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12.5 2.5 2.5 4.5-5"></path></svg></sc-if>
+</div>
+<div style="min-width:0">
+<h1 id="veredicto" style="margin:0;font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-0.01em">{{vTitle}}</h1>
+<p style="margin:6px 0 0;font-size:16px;line-height:1.5;color:#3D4A55">{{vText}}</p>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<sc-for list="{{stats}}" as="st" hint-placeholder-count="3">
+<div style="min-width:150px;padding:12px 16px;border-radius:10px;background:#F5F7F9">
+<div style="font-size:13px;color:#5A6773">{{st.label}}</div>
+<div style="font-size:26px;font-weight:600;margin-top:2px">{{st.value}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:stretch">
+<section aria-labelledby="t-estado" style="flex:1 1 640px;min-width:0;background:#FFFFFF;border:1px solid #E3E8EC;border-radius:12px;padding:20px 0 6px;display:flex;flex-direction:column;gap:12px">
+<div style="padding:0 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px">
+<h2 id="t-estado" style="margin:0;font-size:18px;font-weight:600">Estado actual de cada equipo</h2>
+<span style="font-size:13px;color:#5A6773">Elige un equipo para ver su gráfico</span>
+</div>
+<div style="overflow-x:auto">
+<table class="t" style="width:100%;min-width:660px;font-size:14px">
+<thead><tr>
+<th scope="col" style="width:12%;padding-left:20px">Equipo</th>
+<th scope="col" style="width:30%">Situación</th>
+<th scope="col" style="width:13%;text-align:right">Temperatura</th>
+<th scope="col" style="width:13%">Estado</th>
+<th scope="col" style="width:13%">Última lectura</th>
+<th scope="col" style="width:19%">Últimas 2 h</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<tr style="background:{{r.bg}}">
+<th scope="row" style="padding-left:20px">
+<div><button onClick="{{r.pick}}" aria-pressed="{{r.pressed}}" aria-label="{{r.aria}}" style="min-height:36px;padding:0 10px;border-radius:8px;border:1px solid {{r.bBd}};background:{{r.bBg}};color:{{r.bFg}};font-weight:600;font-size:14px;cursor:pointer">{{r.id}}</button></div>
+</th>
+<td><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;background:{{r.cbg}};color:{{r.cfg}};font-size:13px;font-weight:600">
+<sc-if value="{{r.isOk}}" hint-placeholder-val="{{true}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12.5 2.5 2.5 4.5-5"></path></svg></sc-if>
+<sc-if value="{{r.isAlta}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"></path></svg></sc-if>
+<sc-if value="{{r.isGap}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></sc-if>
+<sc-if value="{{r.isOff}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></sc-if>
+{{r.label}}</span>
+<span style="font-size:12.5px;color:#5A6773;line-height:1.35">{{r.detail}}</span>
+</div></td>
+<td style="text-align:right"><div class="num" style="font-size:20px;font-weight:600;color:{{r.tcol}}">{{r.temp}}</div></td>
+<td><div style="color:#3D4A55">{{r.est}}</div></td>
+<td><div class="num" style="color:#3D4A55">{{r.hora}}</div></td>
+<td><div><svg viewBox="0 0 120 32" width="112" height="30" aria-hidden="true"><line x1="2" x2="118" y1="{{r.sy8}}" y2="{{r.sy8}}" stroke="#9AA6B1" stroke-width="1" stroke-dasharray="3 3"></line><path d="{{r.spark}}" fill="none" stroke="#1F5F8B" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="{{r.ex}}" cy="{{r.ey}}" r="3" fill="#1F5F8B"></circle></svg></div></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="grafico" aria-labelledby="g-titulo" style="flex:1 1 520px;min-width:0;background:#FFFFFF;border:1px solid #E3E8EC;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px">
+<div>
+<div style="font-size:13px;color:#5A6773;font-weight:500">Temperatura · {{win}}</div>
+<h2 id="g-titulo" style="margin:4px 0 0;font-size:18px;line-height:1.35;font-weight:600">{{gTitle}}</h2>
+</div>
+<div role="group" aria-label="Elegir equipo" style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+<button onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.fg}};font-size:13px;font-weight:600;cursor:pointer">{{c.id}}</button>
+</sc-for>
+</div>
+<div style="position:relative">
+<svg viewBox="0 0 640 280" role="img" aria-label="{{gAria}}" tabindex="0" onMouseMove="{{onMove}}" onMouseLeave="{{onLeave}}" onBlur="{{onLeave}}" onKeyDown="{{onKey}}" style="width:100%;height:auto;display:block;cursor:crosshair">
+<defs><pattern id="hc" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F1F3F5"></rect><line x1="0" y1="0" x2="0" y2="6" stroke="#B3BDC6" stroke-width="2"></line></pattern></defs>
+<sc-for list="{{yT}}" as="yt" hint-placeholder-count="6">
+<line x1="40" x2="548" y1="{{yt.y}}" y2="{{yt.y}}" stroke="#EDF0F3" stroke-width="1"></line>
+<text x="32" y="{{yt.ty}}" text-anchor="end" font-size="11" fill="#5A6773">{{yt.label}}</text>
+</sc-for>
+<sc-for list="{{bands}}" as="b" hint-placeholder-count="1">
+<rect x="{{b.x}}" y="18" width="{{b.w}}" height="228" fill="#C8352E" fill-opacity="0.09"></rect>
+<text x="{{b.lx}}" y="32" font-size="11" font-weight="600" fill="#A32A23">{{b.label}}</text>
+</sc-for>
+<sc-for list="{{gaps}}" as="gp" hint-placeholder-count="1">
+<rect x="{{gp.x}}" y="18" width="{{gp.w}}" height="228" fill="url(#hc)"></rect>
+<text x="{{gp.cx}}" y="238" text-anchor="middle" font-size="11" font-weight="600" fill="#46525D">{{gp.label}}</text>
+</sc-for>
+<line x1="40" x2="548" y1="246" y2="246" stroke="#C9D1D8" stroke-width="1"></line>
+<sc-for list="{{xT}}" as="xt" hint-placeholder-count="5">
+<line x1="{{xt.x}}" x2="{{xt.x}}" y1="246" y2="251" stroke="#C9D1D8" stroke-width="1"></line>
+<text x="{{xt.x}}" y="266" text-anchor="middle" font-size="11" fill="#5A6773">{{xt.label}}</text>
+</sc-for>
+<line x1="40" x2="548" y1="{{y8}}" y2="{{y8}}" stroke="#5A6773" stroke-width="1.5" stroke-dasharray="6 4"></line>
+<text x="556" y="{{y8t}}" font-size="12" font-weight="600" fill="#3D4A55">Límite 8 °C</text>
+<path d="{{line}}" fill="none" stroke="#1F5F8B" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="{{ex}}" cy="{{ey}}" r="5" fill="#1F5F8B" stroke="#FFFFFF" stroke-width="2"></circle>
+<text x="556" y="{{eyt}}" font-size="12" font-weight="600" fill="#14212B">{{eLabel}}</text>
+<sc-if value="{{hasHover}}" hint-placeholder-val="{{false}}">
+<line x1="{{hx}}" x2="{{hx}}" y1="18" y2="246" stroke="#14212B" stroke-width="1" stroke-opacity="0.35"></line>
+<circle cx="{{hx}}" cy="{{hy}}" r="5" fill="#FFFFFF" stroke="#1F5F8B" stroke-width="2.5"></circle>
+</sc-if>
+</svg>
+<sc-if value="{{hasHover}}" hint-placeholder-val="{{false}}">
+<div role="status" style="position:absolute;top:0;left:{{hLeft}};transform:translateX(-50%);background:#14212B;color:#FFFFFF;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;pointer-events:none;white-space:nowrap">
+<div class="num" style="font-weight:600">{{hTime}} · {{hTemp}}</div>
+<div style="color:#D5DCE2">{{hEst}} · {{hOver}}</div>
+</div>
+</sc-if>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:#3D4A55;align-items:center">
+<span style="display:inline-flex;align-items:center;gap:6px"><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="#1F5F8B" stroke-width="2" stroke-linecap="round"></line></svg>Temperatura</span>
+<span style="display:inline-flex;align-items:center;gap:6px"><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="#5A6773" stroke-width="1.5" stroke-dasharray="6 4"></line></svg>Límite de la regla</span>
+<span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="width:14px;height:10px;border-radius:2px;background:#F6DEDC"></span>Periodo en alarma</span>
+<span style="display:inline-flex;align-items:center;gap:6px"><svg width="14" height="10" aria-hidden="true"><rect width="14" height="10" fill="url(#hc)"></rect></svg>Sin datos</span>
+</div>
+<sc-if value="{{notDef}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-radius:8px;background:#EEF4F9;font-size:13.5px;color:#1F3B52">
+<span>Estás viendo el periodo de una alarma pasada.</span>
+<button onClick="{{backNow}}" style="min-height:32px;padding:0 12px;border-radius:6px;border:1px solid #1F5F8B;background:#FFFFFF;color:#1F5F8B;font-weight:600;font-size:13px;cursor:pointer">Volver a las últimas 2 horas</button>
+</div>
+</sc-if>
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+<span style="font-size:12.5px;color:#5A6773">Pasa el cursor o usa las flechas del teclado sobre el gráfico para ver cada lectura.</span>
+<button onClick="{{toggleVal}}" aria-expanded="{{verValores}}" style="min-height:32px;padding:0 12px;border-radius:6px;border:1px solid #CBD3DA;background:#FFFFFF;color:#14212B;font-size:13px;font-weight:500;cursor:pointer">{{valLbl}}</button>
+</div>
+<sc-if value="{{verValores}}" hint-placeholder-val="{{false}}">
+<div style="max-height:240px;overflow:auto;border:1px solid #E3E8EC;border-radius:8px">
+<table class="t" style="width:100%;font-size:13px">
+<thead><tr><th scope="col" style="width:30%">Hora</th><th scope="col" style="width:35%;text-align:right">Temperatura</th><th scope="col" style="width:35%">Estado</th></tr></thead>
+<tbody>
+<sc-for list="{{valores}}" as="v" hint-placeholder-count="6">
+<tr><td><div class="num">{{v.time}}</div></td><td style="text-align:right"><div class="num">{{v.temp}}</div></td><td><div>{{v.est}}</div></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+</section>
+</div>
+
+<section aria-labelledby="t-dia" style="background:#FFFFFF;border:1px solid #E3E8EC;border-radius:12px;padding:20px 24px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:flex-end">
+<div>
+<h2 id="t-dia" style="margin:0;font-size:18px;font-weight:600">Así fue el día, equipo por equipo</h2>
+<p style="margin:4px 0 0;font-size:14px;color:#5A6773">Cada franja es un equipo y cada rayita, una lectura de 5 minutos. Pasa el cursor para ver el detalle.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:#3D4A55">
+<span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="width:12px;height:12px;border-radius:2px;background:#A9C6DE"></span>Normal</span>
+<span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="width:12px;height:12px;border-radius:2px;background:#E9A23B"></span>Sobre 8 °C, aún sin alarma</span>
+<span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="width:12px;height:12px;border-radius:2px;background:#C8352E"></span>Alarma: temperatura alta</span>
+<span style="display:inline-flex;align-items:center;gap:6px"><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" fill="url(#hs)"></rect></svg>Alarma: sin reporte</span>
+<span style="display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:2px;background:#EEF1F4;border:1px solid #C9D1D8"></span>Lectura faltante</span>
+</div>
+</div>
+<div style="overflow-x:auto">
+<svg viewBox="0 0 1240 214" role="img" aria-label="Línea de tiempo de las 24 horas de los 5 equipos. El detalle de cada alarma está en la lista Alarmas detectadas." style="width:100%;min-width:760px;height:auto;display:block">
+<defs><pattern id="hs" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#E6EAEE"></rect><line x1="0" y1="0" x2="0" y2="5" stroke="#6F7C88" stroke-width="2.2"></line></pattern></defs>
+<sc-for list="{{sTicks}}" as="tk" hint-placeholder-count="9">
+<line x1="{{tk.x}}" x2="{{tk.x}}" y1="2" y2="190" stroke="#E3E8EC" stroke-width="1"></line>
+<text x="{{tk.x}}" y="206" text-anchor="{{tk.anchor}}" font-size="12" fill="#5A6773">{{tk.label}}</text>
+</sc-for>
+<sc-for list="{{strip}}" as="row" hint-placeholder-count="5">
+<text x="0" y="{{row.ty}}" font-size="13" font-weight="{{row.fw}}" fill="{{row.col}}">{{row.id}}</text>
+<sc-for list="{{row.cells}}" as="c" hint-placeholder-count="24">
+<rect x="{{c.x}}" y="{{c.y}}" width="{{c.w}}" height="24" fill="{{c.fill}}"><title>{{c.tip}}</title></rect>
+</sc-for>
+</sc-for>
+</svg>
+</div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<section aria-labelledby="t-alarmas" style="flex:1 1 640px;min-width:0;background:#FFFFFF;border:1px solid #E3E8EC;border-radius:12px;padding:20px 24px 8px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center">
+<h2 id="t-alarmas" style="margin:0;font-size:18px;font-weight:600">Alarmas detectadas</h2>
+<button onClick="{{toggleTxt}}" aria-expanded="{{verTexto}}" style="min-height:32px;padding:0 12px;border-radius:6px;border:1px solid #CBD3DA;background:#FFFFFF;color:#14212B;font-size:13px;font-weight:500;cursor:pointer">{{txtLbl}}</button>
+</div>
+<div role="group" aria-label="Filtrar alarmas" style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{filtros}}" as="f" hint-placeholder-count="3">
+<button onClick="{{f.pick}}" aria-pressed="{{f.pressed}}" style="min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #CBD3DA;background:{{f.bg}};color:{{f.fg}};font-size:13px;font-weight:500;cursor:pointer">{{f.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{verTexto}}" hint-placeholder-val="{{false}}">
+<div>
+<div style="font-size:12.5px;color:#5A6773;margin-bottom:6px">Mismo resultado que imprime el detector en la consola:</div>
+<pre style="margin:0;padding:12px 14px;border-radius:8px;background:#14212B;color:#E8EDF1;font-size:12.5px;line-height:1.6;overflow-x:auto">{{consola}}</pre>
+</div>
+</sc-if>
+<sc-for list="{{lista}}" as="a" hint-placeholder-count="4">
+<div style="display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid #E3E8EC;flex-wrap:wrap">
+<div aria-hidden="true" style="flex:0 0 36px;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:{{a.ibg}};color:{{a.ifg}}">
+<sc-if value="{{a.isHigh}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"></path></svg></sc-if>
+<sc-if value="{{a.isGap}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></sc-if>
+</div>
+<div style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:6px">
+<div style="font-size:15px;font-weight:500;line-height:1.45">{{a.frase}}</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;color:#5A6773">
+<span style="padding:2px 8px;border-radius:999px;background:{{a.ibg}};color:{{a.ifg}};font-weight:600">{{a.tipoTxt}}</span>
+<sc-if value="{{a.curso}}" hint-placeholder-val="{{false}}"><span style="padding:2px 8px;border-radius:999px;background:#14212B;color:#FFFFFF;font-weight:600">Sigue activa</span></sc-if>
+<span class="num">{{a.meta}}</span>
+</div>
+</div>
+<a href="#grafico" onClick="{{a.view}}" style="flex:0 0 auto;min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid #CBD3DA;color:#14212B;text-decoration:none;font-size:13px;font-weight:500">Ver en el gráfico</a>
+</div>
+</sc-for>
+<sc-if value="{{sinLista}}" hint-placeholder-val="{{false}}">
+<div style="padding:18px 0;border-top:1px solid #E3E8EC;font-size:14px;color:#5A6773">No hubo alarmas de este tipo en el día.</div>
+</sc-if>
+</section>
+
+<section aria-labelledby="t-reglas" style="flex:1 1 400px;min-width:0;background:#FFFFFF;border:1px solid #E3E8EC;border-radius:12px;padding:20px 24px;display:flex;flex-direction:column;gap:14px">
+<div>
+<h2 id="t-reglas" style="margin:0;font-size:18px;font-weight:600">Reglas que vigilan los equipos</h2>
+<p style="margin:6px 0 0;font-size:14px;line-height:1.5;color:#5A6773">El sistema revisa cada lectura con estas reglas. Viven en un archivo de configuración, así que sumar una regla nueva no exige cambiar el programa.</p>
+</div>
+<sc-for list="{{reglas}}" as="g" hint-placeholder-count="2">
+<div style="border:1px solid #E3E8EC;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;align-items:baseline">
+<div style="font-size:15px;font-weight:600">{{g.nombre}}</div>
+<div style="font-size:13px;color:#5A6773">{{g.n}}</div>
+</div>
+<div style="font-size:14px;line-height:1.5;color:#3D4A55">{{g.frase}}</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{g.chips}}" as="ch" hint-placeholder-count="2"><span style="font-size:12.5px;padding:3px 8px;border-radius:6px;background:#F0F3F6;color:#3D4A55">{{ch.c}}</span></sc-for>
+</div>
+</div>
+</sc-for>
+<div style="border:1px dashed #AEB8C2;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.5;color:#3D4A55">
+<strong style="color:#14212B">¿Una regla nueva?</strong> Por ejemplo, avisar si un equipo pasa más de 20 minutos bajo 0 °C. Se escribe en <code style="font-size:13px">config/reglas.yaml</code> y aparece aquí sola.
+</div>
+<div>
+<button onClick="{{toggleYaml}}" aria-expanded="{{verYaml}}" style="min-height:32px;padding:0 12px;border-radius:6px;border:1px solid #CBD3DA;background:#FFFFFF;color:#14212B;font-size:13px;font-weight:500;cursor:pointer">{{yamlLbl}}</button>
+</div>
+<sc-if value="{{verYaml}}" hint-placeholder-val="{{false}}">
+<pre style="margin:0;padding:12px 14px;border-radius:8px;background:#14212B;color:#E8EDF1;font-size:12.5px;line-height:1.6;overflow-x:auto">reglas:
+  - id: temperatura_alta_sostenida
+    nombre: Temperatura alta sostenida
+    tipo: condicion_sostenida
+    severidad: alta
+    activa: true
+    parametros:
+      campo: temperatura_c
+      operador: "&gt;"
+      valor: 8
+      duracion_min: 30
+      operador_duracion: "&gt;"
+      max_hueco_min: 15
+
+  - id: equipo_sin_reporte
+    nombre: Equipo sin reporte
+    tipo: sin_reporte
+    severidad: media
+    activa: true
+    parametros:
+      brecha_max_min: 15</pre>
+</sc-if>
+</section>
+</div>
+
+<p style="margin:0;font-size:12.5px;line-height:1.5;color:#5A6773">Prototipo con datos simulados que respetan la estructura del archivo real: equipo, hora, temperatura y estado, una lectura cada 5 minutos. Los identificadores, las horas y las alarmas cambiarán al cargar <code style="font-size:12px">lecturas_24h.csv</code>.</p>
+
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"vista":{"editor":"enum","options":["Con datos","Cargando","Error al cargar"],"default":"Con datos","section":"Estado de la pantalla"},"$preview":{"width":1440,"height":1820}}'>
+class Component extends DCLogic {
+  hh(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  tc(t) { return t.toFixed(1).replace('.', ',') + ' °C'; }
+  du(n) { if (n < 60) return n + ' min'; const h = Math.floor(n / 60), r = n % 60; return h + ' h' + (r ? ' ' + r + ' min' : ''); }
+  trazo(pts, X, Y) {
+    let o = '';
+    for (let i = 0; i < pts.length; i++) o += (i === 0 || pts[i].m - pts[i - 1].m > 5 ? 'M' : 'L') + X(pts[i].m).toFixed(1) + ' ' + Y(pts[i].t).toFixed(1) + ' ';
+    return o.trim();
+  }
+  reglas() {
+    return [
+      { id: 'temperatura_alta', nombre: 'Temperatura alta sostenida', valor: 8, dur: 30, frase: 'Avisa si un equipo pasa más de 30 minutos seguidos sobre 8 °C.', chips: ['Límite: 8 °C', 'Duración: más de 30 min', 'Prioridad: alta'] },
+      { id: 'sin_reporte', nombre: 'Equipo sin reporte', max: 15, frase: 'Avisa si pasan más de 15 minutos entre dos lecturas seguidas del mismo equipo.', chips: ['Espera máxima: 15 min', 'Prioridad: media'] }
+    ];
+  }
+  datos() {
+    if (this._d) return this._d;
+    const ids = ['EQ-01', 'EQ-02', 'EQ-03', 'EQ-04', 'EQ-05'];
+    const base = [3.6, 4.0, 4.3, 3.9, 3.5];
+    const fix = {
+      'EQ-02': { 830: 6.4, 835: 7.3, 840: 7.9, 845: 8.4, 850: 9.0, 855: 9.6, 860: 10.1, 865: 10.4, 870: 10.2, 875: 9.9, 880: 9.5, 885: 9.1, 890: 8.6, 895: 7.8, 900: 6.6, 905: 5.5 },
+      'EQ-03': { 1375: 6.1, 1380: 7.0, 1385: 7.7, 1390: 7.9, 1395: 8.3, 1400: 8.7, 1405: 9.0, 1410: 9.2, 1415: 9.5, 1420: 9.4, 1425: 9.7, 1430: 9.9, 1435: 9.8 },
+      'EQ-04': { 180: 4.6, 185: 5.3, 190: 5.9, 195: 6.4, 200: 6.8, 205: 7.1, 210: 7.3, 215: 7.5, 220: 7.6, 225: 6.9, 230: 5.8, 235: 4.9, 795: 7.6, 800: 8.3, 805: 8.7, 810: 8.9, 815: 8.6, 820: 8.2, 825: 7.4, 830: 6.2 }
+    };
+    const off = { 'EQ-04': [180, 220] };
+    const miss = { 'EQ-04': [[855, 875]], 'EQ-05': [[555, 555], [1360, 1380]] };
+    let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const S = {};
+    ids.forEach((id, k) => {
+      const pts = []; let n = 0;
+      for (let m = 0; m < 1440; m += 5) {
+        n = n * 0.8 + (rnd() - 0.5) * 0.3;
+        if ((miss[id] || []).some(r => m >= r[0] && m <= r[1])) continue;
+        let t = base[k] + 0.45 * Math.sin(2 * Math.PI * (m + k * 11) / 40) + n;
+        if (fix[id] && fix[id][m] !== undefined) t = fix[id][m];
+        const apagado = off[id] && m >= off[id][0] && m <= off[id][1];
+        pts.push({ m: m, t: Math.round(t * 10) / 10, on: !apagado });
+      }
+      S[id] = pts;
+    });
+    const R = this.reglas(), RA = R[0], RS = R[1];
+    const al = [];
+    ids.forEach(id => {
+      const p = S[id];
+      for (let i = 1; i < p.length; i++) { const g = p[i].m - p[i - 1].m; if (g > RS.max) al.push({ id: id, tipo: 'sin_reporte', ini: p[i - 1].m, fin: p[i].m, dur: g, curso: false }); }
+      let st = -1;
+      const cierra = (e, curso) => { const g = p[e].m - p[st].m; if (g > RA.dur) al.push({ id: id, tipo: 'temperatura_alta', ini: p[st].m, fin: p[e].m, dur: g, curso: curso }); st = -1; };
+      for (let i = 0; i < p.length; i++) {
+        const sobre = p[i].t > RA.valor;
+        if (st >= 0 && (!sobre || p[i].m - p[i - 1].m > RS.max)) cierra(i - 1, false);
+        if (sobre && st < 0) st = i;
+      }
+      if (st >= 0) cierra(p.length - 1, true);
+    });
+    al.sort((a, b) => a.ini - b.ini || a.id.localeCompare(b.id));
+    const SX = 64, cw = 1168 / 288, cells = {};
+    ids.forEach((id, k) => {
+      const byM = {}; S[id].forEach(r => { byM[r.m] = r; });
+      const mine = al.filter(a => a.id === id);
+      const y = 8 + k * 38, list = [];
+      for (let m = 0; m < 1440; m += 5) {
+        const r = byM[m]; let fill, tip;
+        if (r) {
+          const enA = mine.some(a => a.tipo === 'temperatura_alta' && m >= a.ini && m <= a.fin);
+          fill = enA ? '#C8352E' : (r.t > RA.valor ? '#E9A23B' : '#A9C6DE');
+          tip = id + ' · ' + this.hh(m) + ' · ' + this.tc(r.t) + ' · ' + (r.on ? 'encendido' : 'apagado') + (enA ? ' · en alarma' : (r.t > RA.valor ? ' · sobre 8 °C, aún sin alarma' : ''));
+        } else {
+          const enG = mine.some(a => a.tipo === 'sin_reporte' && m > a.ini && m < a.fin);
+          fill = enG ? 'url(#hs)' : '#EEF1F4';
+          tip = id + ' · ' + this.hh(m) + ' · sin lectura' + (enG ? ' · alarma de equipo sin reporte' : '');
+        }
+        list.push({ x: SX + (m / 5) * cw, y: y, w: cw + 0.35, fill: fill, tip: tip });
+      }
+      cells[id] = { y: y, list: list };
+    });
+    this._d = { ids: ids, S: S, al: al, cells: cells, fin: 1435 };
+    return this._d;
+  }
+  renderVals() {
+    const s = this.state || {};
+    const d = this.datos();
+    const R = this.reglas(), RA = R[0], RS = R[1];
+    const set = o => this.setState(o);
+    const pv = this.props.vista || 'Con datos';
+    const vista = (s.ov && s.ov.from === pv) ? s.ov.to : pv;
+    const sel = s.sel || 'EQ-03';
+    const pick = id => () => set({ sel: id, winEnd: null, hover: null });
+
+    const STAT = { ok: ['#E5F3EB', '#17663F', 'Normal'], alta: ['#FBE7E5', '#A32A23', 'Temperatura alta'], sinrep: ['#FFF1D6', '#7A4E00', 'Sin reporte'], apagado: ['#EDF0F3', '#46525D', 'Apagado'] };
+    const rows = d.ids.map(id => {
+      const p = d.S[id], last = p[p.length - 1];
+      const mine = d.al.filter(a => a.id === id);
+      const cur = mine.find(a => a.curso);
+      let kind = 'ok', detail = '', ahora = '';
+      if (cur) { kind = 'alta'; detail = 'Sobre 8 °C desde las ' + this.hh(cur.ini) + ' (' + this.du(cur.dur) + ')'; ahora = id + ' está sobre 8 °C desde las ' + this.hh(cur.ini) + ' (' + this.du(cur.dur) + ')'; }
+      else if (d.fin - last.m > RS.max) { kind = 'sinrep'; detail = 'Sin lecturas desde las ' + this.hh(last.m); ahora = id + ' no envía lecturas desde las ' + this.hh(last.m); }
+      else if (!last.on) kind = 'apagado';
+      if (!detail) detail = mine.length === 0 ? 'Sin alarmas hoy' : (mine.length === 1 ? '1 alarma hoy a las ' + this.hh(mine[0].ini) + ', ya cerrada' : mine.length + ' alarmas hoy, ya cerradas');
+      const st = STAT[kind];
+      const w = p.filter(r => r.m >= d.fin - 120), lw = w[w.length - 1];
+      const sx = m => 2 + (m - (d.fin - 120)) / 120 * 116, sy = t => 3 + (11 - Math.max(0, Math.min(11, t))) / 11 * 26;
+      const on = sel === id;
+      return {
+        id: id, ahora: ahora, detail: detail, label: st[2], cbg: st[0], cfg: st[1],
+        isOk: kind === 'ok', isAlta: kind === 'alta', isGap: kind === 'sinrep', isOff: kind === 'apagado',
+        temp: this.tc(last.t), tcol: last.t > RA.valor ? '#A32A23' : '#14212B',
+        est: last.on ? 'Encendido' : 'Apagado', hora: this.hh(last.m),
+        spark: this.trazo(w, sx, sy), sy8: sy(RA.valor), ex: sx(lw.m), ey: sy(lw.t),
+        bg: on ? '#EEF4F9' : '#FFFFFF', pressed: on,
+        bBg: on ? '#1F5F8B' : '#FFFFFF', bFg: on ? '#FFFFFF' : '#14212B', bBd: on ? '#1F5F8B' : '#CBD3DA',
+        aria: 'Ver el gráfico de ' + id, pick: pick(id)
+      };
+    });
+
+    const now = rows.filter(r => r.ahora);
+    const vAlert = now.length > 0;
+    const vTitle = vAlert ? (now.length === 1 ? '1 equipo necesita atención ahora' : now.length + ' equipos necesitan atención ahora') : 'Los ' + d.ids.length + ' equipos funcionan con normalidad';
+    const vText = vAlert ? now.map(r => r.ahora).join('. ') + '. Los otros ' + (d.ids.length - now.length) + ' equipos funcionan con normalidad ahora.' : 'Hoy se detectaron ' + d.al.length + ' alarmas y todas están cerradas.';
+    const tot = d.al.reduce((x, a) => x + a.dur, 0);
+    const nEq = new Set(d.al.map(a => a.id)).size;
+    const stats = [
+      { label: 'Alarmas en el día', value: String(d.al.length) },
+      { label: 'Equipos con alguna alarma', value: nEq + ' de ' + d.ids.length },
+      { label: 'Tiempo total en alarma', value: this.du(tot) }
+    ];
+
+    const we = s.winEnd != null ? s.winEnd : d.fin, ws = we - 120;
+    const P = d.S[sel].filter(r => r.m >= ws && r.m <= we);
+    const tv = P.map(r => r.t);
+    const mn = Math.min.apply(null, tv), mx = Math.max.apply(null, tv);
+    const lo = Math.min(0, Math.floor((mn - 1) / 2) * 2), hi = Math.max(10, Math.ceil((mx + 1) / 2) * 2);
+    const L = 40, T = 18, PW = 508, PH = 228;
+    const X = m => L + (m - ws) / 120 * PW, Y = t => T + (hi - t) / (hi - lo) * PH;
+    const yT = []; for (let v = lo; v <= hi; v += 2) yT.push({ y: Y(v), ty: Y(v) + 4, label: String(v) });
+    const xT = []; for (let m = Math.ceil(ws / 30) * 30; m <= we; m += 30) xT.push({ x: X(m), label: this.hh(m) });
+    const enW = a => a.id === sel && a.fin >= ws && a.ini <= we;
+    const highW = d.al.filter(a => enW(a) && a.tipo === 'temperatura_alta');
+    const gapW = d.al.filter(a => enW(a) && a.tipo === 'sin_reporte');
+    const bands = highW.map(a => { const x1 = X(Math.max(a.ini, ws)), x2 = X(Math.min(a.fin, we)); return { x: x1, w: Math.max(2, x2 - x1), lx: x1 + 6, label: a.curso ? 'Alarma activa' : 'En alarma' }; });
+    const gaps = [];
+    for (let i = 1; i < P.length; i++) if (P[i].m - P[i - 1].m > 5) { const x1 = X(P[i - 1].m), x2 = X(P[i].m); gaps.push({ x: x1, w: x2 - x1, cx: (x1 + x2) / 2, label: x2 - x1 > 52 ? 'Sin datos' : '' }); }
+    const lp = P[P.length - 1];
+    const ex = X(lp.m), ey = Y(lp.t), y8 = Y(RA.valor);
+    let eyt = ey + 4; if (Math.abs(ey - y8) < 16) eyt = ey < y8 ? y8 - 12 : y8 + 20;
+    const curA = highW.find(a => a.curso);
+    let gTitle;
+    if (curA) gTitle = sel + ' está sobre el límite desde las ' + this.hh(curA.ini) + ' y la alarma sigue activa';
+    else if (highW.length) gTitle = sel + ' estuvo ' + this.du(highW[0].dur) + ' sobre el límite, de ' + this.hh(highW[0].ini) + ' a ' + this.hh(highW[0].fin);
+    else if (gapW.length) gTitle = sel + ' dejó de reportar ' + this.du(gapW[0].dur) + ', de ' + this.hh(gapW[0].ini) + ' a ' + this.hh(gapW[0].fin);
+    else gTitle = sel + ' se mantuvo bajo el límite, entre ' + this.tc(mn) + ' y ' + this.tc(mx);
+    const isDef = s.winEnd == null;
+    const win = (isDef ? 'Últimas 2 horas, de ' : 'Periodo de la alarma, de ') + this.hh(ws) + ' a ' + this.hh(we);
+    const enAlarma = r => d.al.some(a => a.id === sel && a.tipo === 'temperatura_alta' && r.m >= a.ini && r.m <= a.fin);
+    const hp = s.hover != null && P[s.hover] ? P[s.hover] : null;
+    const onMove = e => {
+      const b = e.currentTarget.getBoundingClientRect(); if (!b.width) return;
+      const mm = ws + ((e.clientX - b.left) / b.width * 640 - L) / PW * 120;
+      let bi = 0, bd = 1e9; P.forEach((r, i) => { const dd = Math.abs(r.m - mm); if (dd < bd) { bd = dd; bi = i; } });
+      if (bi !== s.hover) set({ hover: bi });
+    };
+    const onLeave = () => { if (s.hover != null) set({ hover: null }); };
+    const onKey = e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const c = s.hover == null ? P.length - 1 : s.hover + (e.key === 'ArrowRight' ? 1 : -1); set({ hover: Math.max(0, Math.min(P.length - 1, c)) }); }
+      else if (e.key === 'Escape') set({ hover: null });
+    };
+    const chips = d.ids.map(id => ({ id: id, pressed: id === sel, bg: id === sel ? '#1F5F8B' : '#FFFFFF', fg: id === sel ? '#FFFFFF' : '#14212B', bd: id === sel ? '#1F5F8B' : '#CBD3DA', pick: pick(id) }));
+    const valores = P.slice().reverse().map(r => ({ time: this.hh(r.m), temp: this.tc(r.t), est: r.on ? 'Encendido' : 'Apagado' }));
+
+    const strip = d.ids.map(id => ({ id: id, ty: d.cells[id].y + 17, cells: d.cells[id].list, fw: id === sel ? '700' : '500', col: id === sel ? '#1F5F8B' : '#14212B' }));
+    const sTicks = [0, 180, 360, 540, 720, 900, 1080, 1260, 1440].map((m, i, arr) => ({ x: 64 + m / 1440 * 1168, label: this.hh(m), anchor: i === 0 ? 'start' : (i === arr.length - 1 ? 'end' : 'middle') }));
+
+    const f = s.filtro || 'todas';
+    const lista = d.al.filter(a => f === 'todas' || a.tipo === f).map(a => {
+      const alta = a.tipo === 'temperatura_alta';
+      return {
+        isHigh: alta, isGap: !alta, curso: a.curso,
+        ibg: alta ? '#FBE7E5' : '#FFF1D6', ifg: alta ? '#A32A23' : '#7A4E00',
+        tipoTxt: alta ? 'Temperatura alta' : 'Sin reporte',
+        frase: alta ? (a.curso ? a.id + ' lleva ' + this.du(a.dur) + ' sobre 8 °C, desde las ' + this.hh(a.ini) : a.id + ' estuvo ' + this.du(a.dur) + ' sobre 8 °C, de ' + this.hh(a.ini) + ' a ' + this.hh(a.fin)) : a.id + ' no envió lecturas durante ' + this.du(a.dur) + ', de ' + this.hh(a.ini) + ' a ' + this.hh(a.fin),
+        meta: 'Inicio ' + this.hh(a.ini) + ' · Duración ' + this.du(a.dur),
+        view: () => { const mid = (a.ini + a.fin) / 2; let e = Math.round((mid + 60) / 5) * 5; e = Math.min(d.fin, Math.max(120, e)); set({ sel: a.id, winEnd: e === d.fin ? null : e, hover: null }); }
+      };
+    });
+    const cuenta = k => k === 'todas' ? d.al.length : d.al.filter(a => a.tipo === k).length;
+    const filtros = [['todas', 'Todas'], ['temperatura_alta', 'Temperatura alta'], ['sin_reporte', 'Sin reporte']].map(x => ({ label: x[1] + ' (' + cuenta(x[0]) + ')', pressed: f === x[0], bg: f === x[0] ? '#14212B' : '#FFFFFF', fg: f === x[0] ? '#FFFFFF' : '#14212B', pick: () => set({ filtro: x[0] }) }));
+    const pad = (x, n) => (x + ' '.repeat(n)).slice(0, n);
+    const consola = [pad('equipo_id', 9) + ' | ' + pad('tipo_alarma', 16) + ' | ' + pad('inicio', 6) + ' | duracion_min'].concat(d.al.map(a => pad(a.id, 9) + ' | ' + pad(a.tipo, 16) + ' | ' + pad(this.hh(a.ini), 6) + ' | ' + a.dur)).join('\n');
+    const reglas = R.map(r => { const k = d.al.filter(a => a.tipo === r.id).length; return { nombre: r.nombre, frase: r.frase, chips: r.chips.map(c => ({ c: c })), n: k === 0 ? 'Sin alarmas hoy' : k + (k > 1 ? ' alarmas hoy' : ' alarma hoy') }; });
+
+    return {
+      isLoad: vista === 'Cargando', isErr: vista === 'Error al cargar', isData: vista === 'Con datos',
+      retry: () => set({ ov: { from: pv, to: 'Con datos' } }),
+      vAlert: vAlert, vOk: !vAlert, vBg: vAlert ? '#FBE7E5' : '#E5F3EB', vFg: vAlert ? '#A32A23' : '#17663F', vTitle: vTitle, vText: vText, stats: stats,
+      rows: rows, chips: chips, win: win, gTitle: gTitle,
+      gAria: 'Gráfico de temperatura de ' + sel + '. ' + win + '. ' + gTitle + '.',
+      yT: yT, xT: xT, bands: bands, gaps: gaps, y8: y8, y8t: y8 + 4, line: this.trazo(P, X, Y),
+      ex: ex, ey: ey, eyt: eyt, eLabel: this.tc(lp.t),
+      hasHover: !!hp, hx: hp ? X(hp.m) : 0, hy: hp ? Y(hp.t) : 0,
+      hLeft: hp ? Math.min(86, Math.max(14, X(hp.m) / 640 * 100)) + '%' : '50%',
+      hTime: hp ? this.hh(hp.m) : '', hTemp: hp ? this.tc(hp.t) : '', hEst: hp ? (hp.on ? 'Encendido' : 'Apagado') : '',
+      hOver: hp ? (hp.t > RA.valor ? (enAlarma(hp) ? 'en alarma' : 'sobre el límite, aún sin alarma') : 'bajo el límite') : '',
+      onMove: onMove, onLeave: onLeave, onKey: onKey,
+      notDef: !isDef, backNow: () => set({ winEnd: null, hover: null }),
+      verValores: !!s.verValores, valLbl: s.verValores ? 'Ocultar valores' : 'Ver valores en tabla', toggleVal: () => set({ verValores: !s.verValores }), valores: valores,
+      strip: strip, sTicks: sTicks,
+      filtros: filtros, lista: lista, sinLista: lista.length === 0,
+      verTexto: !!s.verTexto, txtLbl: s.verTexto ? 'Ocultar texto' : 'Ver como texto', toggleTxt: () => set({ verTexto: !s.verTexto }), consola: consola,
+      reglas: reglas, verYaml: !!s.verYaml, yamlLbl: s.verYaml ? 'Ocultar configuración' : 'Ver cómo está escrita', toggleYaml: () => set({ verYaml: !s.verYaml })
+    };
+  }
+}
+</script>
+</body>
+</html>
