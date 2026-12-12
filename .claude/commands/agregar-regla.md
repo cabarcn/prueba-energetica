@@ -14,7 +14,7 @@ Antes de empezar, registra este pedido en `docs/prompts.md` (texto literal, fech
    - No toques el motor ni los tipos.
 4. Si no cabe:
    - Escribe primero `tests/test_<tipo>.py` con al menos un caso que alarma, uno que no alarma y un caso borde.
-   - Crea `monitoreo/motor/tipos/<tipo>.py` con `@registrar_tipo("<tipo>")`, su clase `Parametros` (pydantic) y `evaluar()`.
+   - Crea `monitoreo/motor/tipos/<tipo>.py` con `@registrar_tipo("<tipo>")`, su clase `Parametros` (pydantic) y `evaluar(lecturas, parametros, regla, contexto)`.
    - Agrega la entrada en `config/reglas.yaml`.
 5. Agrega un test que cargue la regla desde configuración y verifique que el motor la detecta.
 6. Corre `pytest` y `python -m monitoreo detectar data/lecturas_24h.csv`; muestra cuántas alarmas nuevas aparecen y una de ejemplo.

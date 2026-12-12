@@ -1,0 +1,8 @@
+# Nombre que ve la persona en el panel para cada código del CSV (decisión 10).
+# La consola y la API siguen usando el código tal como viene en el archivo.
+equipos:
+  EQ_01: Equipo 1
+  EQ_02: Equipo 2
+  EQ_03: Equipo 3
+  EQ_04: Equipo 4
+  EQ_05: Equipo 5

@@ -35,7 +35,7 @@ Actualiza esta sección al cerrar cada fase (usa `/cerrar-fase`).
 - [x] Plan de desarrollo: `docs/plan.md`
 - [x] Fase 0 · Preparación del repositorio y entorno (16:30–17:06, 36 min)
 - [x] Fase 1 · Perfil de los datos (17:09–17:42, 33 min): `docs/perfil_datos.md`; se esperan 2 alarmas (EQ_02 temperatura alta 14:20 · 45 min; EQ_04 sin reporte 09:05 · 30 min). Decisiones 1, 6 y 10 cambiadas por el usuario
-- [ ] Fase 2 · Detector completo con tests
+- [x] Fase 2 · Detector completo con tests (18:08–18:44, 36 min): `python -m monitoreo detectar` imprime las 2 alarmas esperadas; 100 tests; cuadraturas 2 a 5 en verde
 - [ ] Fase 3 · API
 - [ ] Fase 4 · Panel
 - [ ] Fase 5 · README, NOTAS, ensayo y entrega
@@ -47,7 +47,7 @@ Registro de tiempo (para `NOTAS.md`):
 | Sesión | Inicio | Fin | Fases | Minutos |
 | --- | --- | --- | --- | --- |
 | Diseño previo en claude.ai | 12-12-2026 | 12-12-2026 | análisis, skills, prototipo, arquitectura, plan | (anotar) |
-| Desarrollo 1 · Claude Code | 12-12-2026 16:30 | | 0 (16:30–17:06) · 1 (17:09–17:42) | 36 + 33 |
+| Desarrollo 1 · Claude Code | 12-12-2026 16:30 | | 0 (16:30–17:06) · 1 (17:09–17:42) · 2 (18:08–18:44) | 36 + 33 + 36 = 105 |
 
 ## Stack (decidido)
 
@@ -68,7 +68,7 @@ Descartado a propósito: Laravel, React, MySQL o PostgreSQL (costo de instalaci�
 ```bash
 pip install -e .                                          # instalar
 python -m monitoreo perfilar data/lecturas_24h.csv        # perfil de datos
-python -m monitoreo detectar data/lecturas_24h.csv        # entregable 1
+python -m monitoreo detectar data/lecturas_24h.csv        # entregable 1 (tabla en stdout, resumen en stderr)
 python -m monitoreo servir                                # entregable 2 → http://localhost:8000
 pytest                                                    # pruebas
 ```
@@ -89,7 +89,8 @@ monitoreo-refrigeracion/
 │   ├── db/                # schema.sql, repositorio.py
 │   ├── motor/             # modelos.py, registro.py, motor.py
 │   │   └── tipos/         # condicion_sostenida.py, sin_reporte.py
-│   ├── salida/consola.py
+│   ├── proceso.py         # CSV → limpieza → detección → SQLite y archivos (lo reusa la API)
+│   ├── salida/consola.py  salida/archivos.py
 │   └── api/main.py
 ├── web/                   # index.html, app.js, estilos.css
 ├── salida/                # alarmas.csv y alarmas.json (generados)
@@ -146,7 +147,7 @@ reglas:
       brecha_max_min: 15
 ```
 
-- Contrato de cada tipo: `evaluar(lecturas: list[Lectura], parametros: BaseModel, regla: Regla) -> list[Alarma]`, con una clase interna `Parametros` (pydantic) que valida el YAML.
+- Contrato de cada tipo: `evaluar(lecturas: list[Lectura], parametros: BaseModel, regla: Regla, contexto: Contexto) -> list[Alarma]`, con una clase interna `Parametros` (pydantic) que valida el YAML. `Contexto` lleva `fin_datos`, la última hora del archivo (decisiones 5 y 7); `regla.intervalo_lectura_min` lleva el intervalo.
 - Registro: decorador `@registrar_tipo("nombre")` en `motor/registro.py`; `motor/motor.py` recorre reglas activas × equipos y ordena por `(inicio, equipo_id)`.
 - Operadores: lista cerrada `>`, `>=`, `<`, `<=`, `==`, `!=` mapeada al módulo `operator`. **Nunca `eval`.**
 - Configuración inválida (tipo inexistente, parámetro faltante u operador fuera de la lista): el programa se detiene con un error que nombra la regla y el campo.
@@ -167,9 +168,9 @@ Cómo se agrega una regla (ensayar los cuatro casos antes de la sesión en vivo;
 2. **«Más de»:** comparación estricta en valor y duración (`>`), configurable con `operador` y `operador_duracion`. Exactamente 8,0 °C no cuenta.
 3. **Hueco dentro de una racha:** una brecha mayor a `max_hueco_min` (15) corta la racha en dos.
 4. **Temperatura alta con el equipo apagado:** cuenta igual; filtro opcional `solo_si_estado`.
-5. **Racha abierta al final del archivo:** se reporta como alarma `en_curso`, con la duración calculada igual que en la decisión 1 hasta la última lectura.
+5. **Racha abierta al final del archivo (precisada por el usuario, 12-12 18:38):** una alarma está `en_curso` solo si su última lectura es la **última hora del archivo** (`fin_datos`), no la última del equipo. Un equipo que deja de reportar mientras estaba alto tiene su alarma terminada. **Hora de término** de toda alarma de condición sostenida = inicio + duración (EQ_02: 14:20 + 45 = 15:05), es decir, la última lectura que cumple + `intervalo_lectura_min`.
 6. **Sin reporte (decidida por el usuario, 12-12 17:40):** hay alarma si la diferencia entre dos lecturas seguidas es **más de 15 min**, es decir, si faltan 3 lecturas o más (2 faltantes = 15 min, sin alarma). Inicio = **primera lectura que faltó** (anterior + `intervalo_lectura_min`); duración = **tiempo sin datos** = lecturas faltantes × 5 = diferencia − `intervalo_lectura_min`. Con 3 faltantes se informan 15 min. En el CSV: EQ_04, 09:05, 6 faltantes → 30 min.
-7. **Equipo que deja de reportar antes del fin del archivo:** no se reporta por defecto; parámetro opcional `incluir_final`.
+7. **Equipo que deja de reportar antes del fin del archivo:** no se reporta por defecto; con `incluir_final: true` se reporta como sin reporte `en_curso` desde la primera lectura faltante, con duración = `fin_datos` − última lectura (lecturas faltantes × 5), si faltan más de `brecha_max_min`.
 8. **«Últimas 2 horas»:** se cuentan desde la última lectura del archivo, no desde el reloj (datos históricos).
 9. **Zona horaria:** hora local tal como viene en el CSV, sin conversión; el panel lo indica.
 10. **Nombres de equipos (decidida por el usuario):** el código es el del CSV, `EQ_01` a `EQ_05` (con guion bajo), nunca `EQ-01`. Para quien lee el panel, cada equipo tiene un nombre genérico, `Equipo 1` a `Equipo 5`, definido en `config/equipos.yaml` (no en el código). El panel muestra el nombre con el código en pequeño; la consola y los campos `equipo_id` de la API usan el código tal como viene.
@@ -228,7 +229,8 @@ Estilo: fuente IBM Plex Sans; tinta `#14212B`, texto secundario `#5A6773`, fondo
   - **Autor único: `cabarca`**, con el correo privado de GitHub `221593453+cabarcn@users.noreply.github.com` (configurado solo en este repo). **Sin líneas `Co-Authored-By` ni firmas de asistentes** en commits ni en MR.
   - En local se hacen todos los commits necesarios en la rama `desarrollo`, con Conventional Commits en español, uno por bloque (lista en `docs/plan.md`). Esta rama **nunca se sube**.
   - A GitHub se llega con **MR cortos**: un bloque revisable por MR (una fase o parte de una). Cada MR es una rama corta (`feat/...`, `docs/...`, `chore/...`) creada desde `origin/main` con **un solo commit unificado** (`git merge --squash desarrollo`), título Conventional Commits y cuerpo que resume los bloques incluidos.
-  - El MR lo abre y lo fusiona el usuario en GitHub; Claude no fusiona. Después: `git switch main`, `git pull`, `git switch desarrollo`, `git merge main` para alinear sin perder el historial local, y se borra la rama corta.
+  - El MR lo abre y lo fusiona el usuario en GitHub con «Squash and merge»; Claude no fusiona. Requisito: en GitHub → Settings → Emails, «Keep my email addresses private» activado, para que la fusión web use el correo noreply. (El commit `7358f82` del MR 1 quedó con el Gmail como committer; el usuario decidió no reescribirlo.) Al sincronizar, revisa el committer del commit fusionado y avisa si vuelve a aparecer un correo personal.
+  - Después de fusionar: `git switch main`, `git pull`, `git switch desarrollo`, `git merge main` para alinear sin perder el historial local, y se borra la rama corta.
   - Propón el mensaje de cada commit y de cada MR, y haz cada commit y cada push solo cuando el usuario lo confirme.
 - **Nada privado en GitHub:** antes de cada push, revisa lo que se sube: sin correos personales, rutas locales (`C:\Users\...`), claves, tokens, `.env`, `.venv`, bases generadas ni configuración local de Claude Code. Si aparece algo, se detiene y se avisa.
 - **Al cerrar una fase:** `/cerrar-fase <n>` (tests, cuadraturas, estado, tiempo y commit).

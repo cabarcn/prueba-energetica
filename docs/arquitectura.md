@@ -72,6 +72,7 @@ CREATE TABLE ejecuciones (
   filas_leidas     INTEGER NOT NULL,
   filas_validas    INTEGER NOT NULL,
   filas_rechazadas INTEGER NOT NULL,
+  duplicados       INTEGER NOT NULL,           -- duplicados exactos descartados
   hash_reglas      TEXT    NOT NULL           -- versión de reglas.yaml usada
 );
 
@@ -115,7 +116,7 @@ FROM (
 WHERE rn = 1;
 ```
 
-La clave primaria `(equipo_id, ts)` impide duplicados en la base. La detección vive en el motor y no en SQL, para que las reglas se puedan extender sin escribir consultas nuevas.
+El esquema real está en `monitoreo/db/schema.sql` (con `IF NOT EXISTS`). Cada ejecución reemplaza lecturas, rechazos y alarmas; `ejecuciones` conserva el historial de corridas. La clave primaria `(equipo_id, ts)` impide duplicados en la base. La detección vive en el motor y no en SQL, para que las reglas se puedan extender sin escribir consultas nuevas.
 
 ## Pipeline ETL y calidad de datos
 
@@ -188,7 +189,9 @@ def registrar_tipo(nombre: str):
 
 class TipoRegla(Protocol):
     Parametros: type[BaseModel]   # valida los parámetros del YAML
-    def evaluar(self, lecturas: list[Lectura], p: BaseModel, regla: Regla) -> list[Alarma]: ...
+    def evaluar(self, lecturas: list[Lectura], p: BaseModel, regla: Regla, contexto: Contexto) -> list[Alarma]: ...
+
+# Contexto(fin_datos): última hora del archivo, para «en curso» y el silencio final
 
 # monitoreo/motor/motor.py
 def ejecutar(lecturas_por_equipo: dict[str, list[Lectura]], reglas: list[Regla]) -> list[Alarma]:
@@ -196,7 +199,7 @@ def ejecutar(lecturas_por_equipo: dict[str, list[Lectura]], reglas: list[Regla])
     for regla in (r for r in reglas if r.activa):
         tipo = TIPOS[regla.tipo]()
         for lecturas in lecturas_por_equipo.values():
-            alarmas += tipo.evaluar(lecturas, regla.parametros, regla)
+            alarmas += tipo.evaluar(lecturas, regla.parametros, regla, contexto)
     return sorted(alarmas, key=lambda a: (a.inicio, a.equipo_id))
 ```
 
@@ -223,9 +226,9 @@ El enunciado deja nueve casos abiertos; cada uno tiene una decisión, su razón 
 | «Más de» | Comparación estricta en el valor y en la duración, configurable con `operador` y `operador_duracion` | Es lo literal del enunciado |
 | Hueco dentro de una racha alta | Si la brecha supera 15 min, la racha se corta en dos | Sin datos no se puede afirmar que la temperatura siguió alta |
 | Temperatura alta con el equipo apagado | Cuenta igual; filtro opcional `solo_si_estado` | El producto se calienta aunque el equipo esté apagado |
-| Racha abierta al final del archivo | Se reporta como alarma en curso, con la duración calculada igual hasta la última lectura | Es la alarma más urgente del día |
+| Racha abierta al final del archivo | En curso solo si la racha llega a la última hora del archivo; si el equipo dejó de reportar antes, la alarma queda terminada. Fin = inicio + duración (EQ_02: 15:05) | Decidido por el usuario. Sin datos no se afirma que el problema siga |
 | Inicio y duración de «equipo sin reporte» | Alarma si la diferencia entre lecturas supera 15 min (3 o más lecturas faltantes). Inicio = primera lectura que faltó; duración = tiempo sin datos (faltantes × 5) | Decidido por el usuario. EQ_04: faltan 09:05 a 09:30 → inicio 09:05, 30 min. Con 3 faltantes se informan 15 min |
-| Equipo que deja de reportar antes del fin del archivo | No se reporta por defecto; parámetro `incluir_final` | La regla habla de dos lecturas consecutivas |
+| Equipo que deja de reportar antes del fin del archivo | No se reporta por defecto; con `incluir_final: true`, sin reporte en curso desde la primera lectura faltante hasta el final del archivo | La regla habla de dos lecturas consecutivas |
 | Referencia de «últimas 2 horas» | La última lectura del archivo, no el reloj | Los datos son históricos |
 | Zona horaria | Hora local tal como viene, sin conversión; el panel lo indica | El CSV no trae zona horaria |
 | Nombres de equipos | Código `EQ_01` a `EQ_05` tal como viene; nombre `Equipo 1` a `Equipo 5` en `config/equipos.yaml`, usado solo en el panel | Decidido por el usuario: claro para quien no es técnico sin perder la trazabilidad con el CSV |
