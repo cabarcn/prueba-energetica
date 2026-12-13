@@ -11,8 +11,8 @@ const API = {
 };
 const VENTANA_MIN = 120; // «últimas 2 horas» del enunciado
 const COLOR = {
-  linea: '#1F5F8B', limite: '#5A6773', banda: 'rgba(200,53,46,0.10)', bandaTexto: '#A32A23',
-  normal: '#A9C6DE', sobre: '#E9A23B', alarma: '#C8352E', faltante: '#EEF1F4',
+  linea: '#5F7A0E', limite: '#4E5A48', banda: 'rgba(200,53,46,0.10)', bandaTexto: '#A32A23',
+  normal: '#C3D3A0', sobre: '#E9A23B', alarma: '#C8352E', faltante: '#EEF1F4',
 };
 const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -183,8 +183,9 @@ function pintar() {
 }
 
 // Encabezado de cada página: título, una línea de contexto y la acción «Volver a procesar».
+const ceja = () => (estado.resumen ? `<p class="ceja">Datos del ${esc(estado.resumen.rango_texto.split(',')[0])} · no es en vivo</p>` : '');
 const cabezaPagina = (titulo, texto, extra = '') => `<div class="pagina-cabeza">
-  <div class="pagina-cabeza-texto"><h1 class="titulo-pagina" tabindex="-1">${titulo}${extra}</h1>${texto ? `<p>${texto}</p>` : ''}</div>
+  <div class="pagina-cabeza-texto">${ceja()}<h1 class="titulo-pagina" tabindex="-1">${titulo}${extra}</h1>${texto ? `<p>${texto}</p>` : ''}</div>
   <button class="boton" data-accion="procesar" title="Vuelve a leer el archivo y las reglas">Volver a procesar</button></div>`;
 
 // --- Menú lateral -------------------------------------------------------------------
@@ -768,14 +769,14 @@ function crearGrafico(raiz = document.getElementById('grafico'), fin = estado.ve
       interaction: { mode: 'nearest', axis: 'x', intersect: false },
       scales: {
         x: { type: 'linear', min: dv.ws, max: dv.we, grid: { display: false },
-          ticks: { stepSize: 30, callback: (v) => hora(v), color: '#5A6773', font: { size: 11 } } },
-        y: { min: lo, max: hi, grid: { color: '#EDF0F3' }, title: { display: true, text: '°C', color: '#5A6773' },
-          ticks: { stepSize: 2, color: '#5A6773', font: { size: 11 } } },
+          ticks: { stepSize: 30, callback: (v) => hora(v), color: '#4E5A48', font: { size: 11 } } },
+        y: { min: lo, max: hi, grid: { color: '#EEF2E4' }, title: { display: true, text: '°C', color: '#4E5A48' },
+          ticks: { stepSize: 2, color: '#4E5A48', font: { size: 11 } } },
       },
       plugins: {
         legend: { display: false },
         annotation: { annotations: anotaciones },
-        tooltip: { displayColors: false, backgroundColor: '#14212B', padding: 10,
+        tooltip: { displayColors: false, backgroundColor: '#0D1117', padding: 10,
           filter: (item) => item.raw.y != null,
           callbacks: { title: (items) => (items[0] ? hora(items[0].raw.x) : ''), label: (item) => temp(item.raw.y),
             afterLabel: (item) => describir(item.raw).split(' · ').slice(2).join(' · ') } },
@@ -833,12 +834,12 @@ function vistaDia(lista = estado.equipos) {
       celdas += `<rect x="${(X0 + i * cw).toFixed(2)}" y="${y}" width="${(cw + 0.35).toFixed(2)}" height="${alto}" fill="${relleno}"><title>${esc(texto)}</title></rect>`;
     }
     const elegido = e.equipo_id === estado.sel;
-    return `<text x="0" y="${y + 17}" font-size="13" font-weight="${elegido ? 700 : 500}" fill="${elegido ? COLOR.linea : '#14212B'}">${esc(e.nombre)}</text>${celdas}`;
+    return `<text x="0" y="${y + 17}" font-size="13" font-weight="${elegido ? 700 : 500}" fill="${elegido ? COLOR.linea : '#0D1117'}">${esc(e.nombre)}</text>${celdas}`;
   }).join('');
   const altoTotal = 8 + lista.length * sep + 4;
   const marcas = [0, 180, 360, 540, 720, 900, 1080, 1260, 1440].map((m, i, arr) => {
     const x = X0 + (m - ini) / (ranuras * paso) * ANCHO;
-    return `<line x1="${x}" x2="${x}" y1="2" y2="${altoTotal - 6}" stroke="#E3E8EC"/><text x="${x}" y="${altoTotal + 10}" text-anchor="${i === 0 ? 'start' : i === arr.length - 1 ? 'end' : 'middle'}" font-size="12" fill="#5A6773">${m === 1440 ? '24:00' : hora(m)}</text>`;
+    return `<line x1="${x}" x2="${x}" y1="2" y2="${altoTotal - 6}" stroke="#DDE3CF"/><text x="${x}" y="${altoTotal + 10}" text-anchor="${i === 0 ? 'start' : i === arr.length - 1 ? 'end' : 'middle'}" font-size="12" fill="#4E5A48">${m === 1440 ? '24:00' : hora(m)}</text>`;
   }).join('');
   return `<section class="tarjeta" aria-labelledby="t-dia">
     <div class="cabeza" style="align-items:flex-end">
