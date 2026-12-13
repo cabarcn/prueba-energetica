@@ -38,6 +38,16 @@ EQ_02     | temperatura_alta_sostenida | 2026-12-11 14:20:00 | 45
 
 También escribe `salida/alarmas.csv`, `salida/alarmas.json` y la base `data/monitoreo.db` (SQLite). Ejecutarlo dos veces da el mismo resultado.
 
+## Si algo falla
+
+| Problema | Qué hacer |
+| --- | --- |
+| `python` no existe | En Windows prueba `py`; en macOS y Linux, `python3`. |
+| PowerShell no deja activar el entorno («la ejecución de scripts está deshabilitada») | Ejecuta `Set-ExecutionPolicy -Scope Process RemoteSigned` y vuelve a activar, o no actives y usa `.venv\Scripts\python -m monitoreo …` directamente. |
+| El puerto 8000 está ocupado | `python -m monitoreo servir --puerto 8001` y abre http://localhost:8001 |
+| Detener el panel | `Ctrl + C` en la terminal donde corre. |
+| El gráfico no aparece | Falta conexión a internet (Chart.js se descarga de la red); el panel lo avisa y muestra los valores en una tabla. |
+
 ## Qué hay en el panel
 
 | Página | Contenido |

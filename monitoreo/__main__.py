@@ -72,6 +72,13 @@ def _detectar(args: argparse.Namespace) -> int:
     return 0
 
 
+def _salida_utf8() -> None:
+    """Escribe en UTF-8 aunque la salida vaya a un archivo o a Git Bash en Windows (cp1252 no tiene «→»)."""
+    for flujo in (sys.stdout, sys.stderr):
+        if hasattr(flujo, "reconfigure") and (flujo.encoding or "").lower().replace("-", "") != "utf8":
+            flujo.reconfigure(encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m monitoreo", description="Monitoreo de equipos de refrigeración")
     sub = parser.add_subparsers(dest="comando", required=True)
@@ -90,6 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     p_servir.add_argument("--host", default="127.0.0.1", help="por defecto solo este equipo (127.0.0.1)")
 
     args = parser.parse_args(argv)
+    _salida_utf8()
 
     if args.comando == "perfilar":
         from monitoreo.perfil import perfilar
