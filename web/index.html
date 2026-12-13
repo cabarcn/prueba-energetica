@@ -13,20 +13,35 @@
 <script src="app.js" type="module"></script>
 </head>
 <body>
+<div class="marco">
+
+<aside class="lateral" id="lateral" aria-label="Menú principal">
+  <div class="lateral-cabeza">
+    <a class="marca marca-menu" href="#/dashboard" aria-label="Panel de refrigeración: ir al Dashboard">
+    <div class="logo" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="m4.9 6.5 14.2 11"/><path d="m19.1 6.5-14.2 11"/><path d="m9 4 3 2 3-2"/><path d="m9 20 3-2 3 2"/></svg>
+    </div>
+    <div class="marca-texto">
+      <div class="titulo-panel">Panel de refrigeración</div>
+    </div>
+    </a>
+    <button class="boton-cerrar" data-accion="menu-cerrar" aria-label="Cerrar el menú">×</button>
+  </div>
+  <nav id="lateral-contenido" aria-label="Páginas del panel"></nav>
+  <div id="lateral-pie"></div>
+</aside>
+<div class="velo" data-accion="menu-cerrar" hidden></div>
+
 <div class="pagina">
 <div class="contenedor">
 
 <header class="encabezado">
   <div class="marca">
-    <div class="logo" aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="m4.9 6.5 14.2 11"/><path d="m19.1 6.5-14.2 11"/><path d="m9 4 3 2 3-2"/><path d="m9 20 3-2 3 2"/></svg>
-    </div>
-    <div>
-      <div class="titulo-panel">Panel de refrigeración</div>
-      <div class="chica" id="subtitulo">Equipos de refrigeración · una lectura cada 5 minutos</div>
-    </div>
+    <button class="boton boton-menu" data-accion="menu" aria-controls="lateral" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menú
+    </button>
+    <div class="titulo-panel marca-movil">Panel de refrigeración</div>
   </div>
-  <div class="pastillas" id="pastillas"></div>
 </header>
 
 <main id="contenido" aria-live="polite">
@@ -38,6 +53,7 @@
   </section>
 </main>
 
+</div>
 </div>
 </div>
 </body>

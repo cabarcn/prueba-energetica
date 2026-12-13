@@ -269,8 +269,13 @@ def crear_app(
                 huecos.append({"desde": (ta + timedelta(minutes=intervalo)).isoformat(), "hasta": b["ts"],
                                "lecturas_faltantes": int((tb - ta).total_seconds() // 60 // intervalo) - 1})
         n = len(en_ventana)
-        titulo = (f"{nombre(equipo)} no tuvo alarmas entre las {textos.hora(inicio)} y las {textos.hora(fin)}" if n == 0 else
-                  f"{nombre(equipo)} tuvo {n} alarma{'s' if n != 1 else ''} entre las {textos.hora(inicio)} y las {textos.hora(fin)}")
+        ultima = datetime.fromisoformat(lecturas[-1]["ts"]) if lecturas else None
+        # En la vista actual (sin «hasta»), un equipo que dejó de reportar se dice primero (igual en web/app.js).
+        if hasta is None and n == 0 and ultima is not None and fin - ultima > timedelta(minutes=intervalo):
+            titulo = f"{nombre(equipo)} no envía lecturas desde las {textos.hora(ultima)}"
+        else:
+            titulo = (f"{nombre(equipo)} no tuvo alarmas entre las {textos.hora(inicio)} y las {textos.hora(fin)}" if n == 0 else
+                      f"{nombre(equipo)} tuvo {n} alarma{'s' if n != 1 else ''} entre las {textos.hora(inicio)} y las {textos.hora(fin)}")
         return {
             "equipo_id": equipo,
             "nombre": nombre(equipo),

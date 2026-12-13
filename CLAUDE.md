@@ -42,12 +42,22 @@ Actualiza esta sección al cerrar cada fase (usa `/cerrar-fase`).
 
 Pendientes externos: ninguno (CSV recibido en `data/`, fecha confirmada: domingo 13 a las 22:00).
 
+- [x] Rediseño del panel con el usuario (21:58–23:46, 108 min, fuera del plan): maqueta local `docs/maqueta/` y paso a `web/` (menú con páginas, KPI, ventanas flotantes, tablas con filtros); 117 tests en verde
+
+**Pausa (12-12-2026 23:46, pedida por el usuario).** Punto de retorno:
+- Local: commit `feat(web): panel rediseñado…` en `desarrollo` (sin subir). GitHub `main` sigue en `5efb4bd`: falta un MR con el panel nuevo, las correcciones de la API y `tests/test_web.py`.
+- Resuelto: la ruta local del prompt de la entrada 19 de `docs/prompts.md` se reemplazó por «[carpeta personal]» (decisión del usuario). Queda en el historial local de `desarrollo` (commit `42a109b`), que nunca se sube; el MR se arma con el contenido actual.
+- Falta un dato del usuario para `NOTAS.md`: los minutos de la sesión «Diseño previo en claude.ai».
+- Tiempo usado: 121 + 108 = **229 de 300 min**; quedan unos 71 para la Fase 5.
+- **Al volver:** registrar el pedido y la hora de regreso, y seguir con la **Fase 5**: `README.md` (contar que el gráfico de 2 h se abre desde el minigráfico de Equipos y que el formato de consola se muestra con `detectar`), `NOTAS.md` (una página, 2 prompts reales, lo más difícil, tiempo real con el rediseño), clonar en carpeta limpia y seguir solo el README, ensayar «temperatura bajo 0 °C por más de 20 min», MR final y correo a recursos@energetika.cl antes de las 13:00 del domingo 13.
+
 Registro de tiempo (para `NOTAS.md`):
 
 | Sesión | Inicio | Fin | Fases | Minutos |
 | --- | --- | --- | --- | --- |
 | Diseño previo en claude.ai | 12-12-2026 | 12-12-2026 | análisis, skills, prototipo, arquitectura, plan | (anotar) |
-| Desarrollo 1 · Claude Code | 12-12-2026 16:30 | | 0 (16:30–17:06) · 1 (17:09–17:42) · 2 (18:08–18:44) · 3 (18:50–18:56) · 4 (18:57–19:07) | 36 + 33 + 36 + 6 + 10 = 121 |
+| Desarrollo 1 · Claude Code | 12-12-2026 16:30 | 12-12-2026 19:38 (pausa) | 0 (16:30–17:06) · 1 (17:09–17:42) · 2 (18:08–18:44) · 3 (18:50–18:56) · 4 (18:57–19:07) | 36 + 33 + 36 + 6 + 10 = 121 |
+| Desarrollo 2 · Claude Code | 12-12-2026 21:58 (regreso) | 12-12-2026 23:46 (pausa) | rediseño del panel en maqueta y paso a `web/` | 108 |
 
 ## Stack (decidido)
 
@@ -199,17 +209,15 @@ Si el perfil del CSV real contradice alguna, se ajusta, se anota en `docs/arquit
 
 Situación de cada equipo (igual que el prototipo): alarma en curso → «alarma» (o «sin_reporte» si la alarma es de ese tipo); si no, sin datos al final por más de `brecha_max_min` → «sin_reporte»; si no, última lectura apagado → «apagado»; si no, «normal». Los textos usan el nombre «Equipo N». `/api/lecturas` devuelve los huecos sin rellenar y el título del gráfico. La API vive en `monitoreo/api/main.py` (`crear_app`) y `monitoreo/api/textos.py`.
 
-## Panel (llevar el prototipo a `web/`)
+## Panel (`web/`, rediseñado con el usuario en la maqueta `docs/maqueta/`, 12-12-2026)
 
-Prototipo aprobado: `docs/prototipo/panel.dc.html` (cómo leerlo: `docs/prototipo/LEEME.md`). Secciones, de arriba abajo:
+Prototipo original: `docs/prototipo/panel.dc.html`. El diseño actual se trabajó con el usuario en una maqueta local (`docs/maqueta/`, fuera de git) y se pasó a `web/`. Menú lateral con páginas (dirección con `#/…`), fijo o reducido a íconos (alfiler al pie), y botón «Menú» en el celular:
 
-1. Encabezado con rango de datos y hora de la última lectura.
-2. **Veredicto en una frase** («1 equipo necesita atención ahora») con 3 cifras: alarmas del día, equipos con alguna alarma, tiempo total en alarma.
-3. **Tabla de estado** (equipo, situación con icono + palabra, temperatura, estado, última lectura, minigráfico de 2 h) **y gráfico de 2 horas**, con la selección de equipo compartida entre ambos. El gráfico muestra la línea discontinua «Límite 8 °C», periodos en alarma sombreados, cortes con rayado «Sin datos» donde faltan lecturas (nunca interpolar), tooltip con teclado y botón «Ver valores en tabla». El título del gráfico dice la conclusión.
-4. **Vista del día:** franja de 24 h por equipo; colores: normal `#A9C6DE`, sobre 8 °C sin alarma `#E9A23B`, alarma temperatura `#C8352E`, alarma sin reporte rayado gris, lectura faltante `#EEF1F4`.
-5. **Alarmas detectadas** como oraciones («EQ_02 estuvo 45 min sobre 8 °C, de 14:05 a 14:50»), filtro por tipo, botón «Ver en el gráfico» y «Ver como texto» con el formato de consola.
-6. **Reglas que vigilan los equipos**, generadas desde `/api/reglas`, con «Ver cómo está escrita» (YAML).
-7. Estados de carga y error con «Reintentar».
+1. **Dashboard** (`#/dashboard`): 4 KPI principales (equipos que necesitan atención, alarmas del día, tiempo en alarma, lecturas dentro del límite), 4 de apoyo (máxima, promedio, datos recibidos, tiempo encendido) y comparación de temperatura entre equipos.
+2. **Equipos** (`#/equipos`): **tabla de estado** (pedida por el enunciado) con filtro por situación; el minigráfico de cada fila abre el **gráfico de 2 horas con selector de equipo** (pedido por el enunciado) en una ventana flotante. «Detalle →» abre `#/equipos/EQ_01`: 6 cifras, gráfico de ese equipo y su vista del día; «Ver en el gráfico» de una alarma la abre en ventana flotante.
+3. **Alarmas** (`#/alarmas`): tabla con filtros por estado, regla y equipo; «Ver gráfico» en ventana flotante; vista del día de los 5 equipos.
+4. **Reglas** (`#/reglas`): tabla de reglas activas (condición, tipo, severidad, alarmas de hoy, «Ver archivo») y 4 reglas que se pueden agregar, con su YAML en ventana flotante.
+5. **Cargar archivos** (`#/cargar`): revisa un CSV o `reglas.yaml` en el navegador sin enviarlo (fila por fila, con las mismas reglas de `etl/validar.py`, y vista previa). Para usarlo se reemplaza el archivo y se pulsa «Volver a procesar» (decisión del usuario: no se suben archivos).
 
 Estilo: fuente IBM Plex Sans; tinta `#14212B`, texto secundario `#5A6773`, fondo `#F3F5F7`, tarjetas blancas con borde `#E3E8EC` y radio 12 px, acento `#1F5F8B`. Estados: normal `#E5F3EB`/`#17663F`, alta `#FBE7E5`/`#A32A23`, sin reporte `#FFF1D6`/`#7A4E00`, apagado `#EDF0F3`/`#46525D`. El estado nunca depende solo del color. Formato es-CL: coma decimal (4,8 °C), 24 horas, duraciones «1 h 15 min». Sin términos técnicos visibles (nada de `timestamp`, `on/off`, `gap`).
 

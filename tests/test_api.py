@@ -215,6 +215,14 @@ def test_situaciones_en_curso_sin_reporte_y_apagado(tmp_path):
     )
 
 
+def test_lecturas_de_equipo_que_dejo_de_reportar_lo_dicen_en_el_titulo(tmp_path):
+    with cliente(tmp_path, archivo=csv_de_prueba(tmp_path)) as api:
+        r = api.get("/api/lecturas", params={"equipo": "EQ_03"}).json()
+        normal = api.get("/api/lecturas", params={"equipo": "EQ_01"}).json()
+    assert r["titulo"] == "Equipo 3 no envía lecturas desde las 00:30"
+    assert normal["titulo"].startswith("Equipo 1 no tuvo alarmas")
+
+
 def test_raiz_sin_panel_indica_la_documentacion(api):
     assert api.get("/").json()["documentacion"] == "/docs"
     assert api.get("/docs").status_code == 200
