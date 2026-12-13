@@ -21,7 +21,7 @@ Quienes evalúan pueden no ser técnicos: el panel y los textos deben entenderse
 ## Plazos y sesión en vivo
 
 - **Entrega (confirmada):** **domingo 13 de diciembre de 2026 a las 22:00** (el enunciado decía «domingo 14», que en 2026 cae lunes). Meta interna: entregar el domingo antes de las 13:00.
-- **Formato:** link al repositorio público https://github.com/cabarcn/prueba-energetica (revisan el historial de commits).
+- **Formato:** link al repositorio público https://github.com/cabarcn/prueba-energetika (revisan el historial de commits; renombrado por el usuario el 13-12-2026, el enlace antiguo `prueba-energetica` redirige).
 - **Sesión en vivo por Teams (30 a 45 min):** mostrar la entrega funcionando, **agregar una regla nueva en vivo usando el asistente de IA** y 10 minutos de preguntas técnicas.
 - **Tiempo máximo:** 5 horas de trabajo. El plan usa 4 h 55 min. Si se pasa, se detiene y se documenta lo pendiente.
 
@@ -38,16 +38,15 @@ Actualiza esta sección al cerrar cada fase (usa `/cerrar-fase`).
 - [x] Fase 2 · Detector completo con tests (18:08–18:44, 36 min): `python -m monitoreo detectar` imprime las 2 alarmas esperadas; 100 tests; cuadraturas 2 a 5 en verde
 - [x] Fase 3 · API (18:50–18:56, 6 min según el reloj del equipo): 6 endpoints con textos en lenguaje claro; cuadratura 6 en verde; 114 tests
 - [x] Fase 4 · Panel (18:57–19:07, 10 min según el reloj del equipo): `web/` (index.html, app.js, estilos.css) con Chart.js por CDN (decisión del usuario, con aviso y tabla de valores si no carga); revisado a 1440 y 375 px; cuadratura 7 en verde
-- [ ] Fase 5 · README, NOTAS, ensayo y entrega
+- [ ] Fase 5 · README, NOTAS, ensayo y entrega (02:22–02:26, 4 min): README con captura, NOTAS, prueba desde copia limpia (instala, detecta, 117 tests, panel) y ensayo «bajo 0 °C» hechos; tiempo total 253 min (el diseño previo va incluido desde las 16:30); faltan el MR final y el correo
 
 Pendientes externos: ninguno (CSV recibido en `data/`, fecha confirmada: domingo 13 a las 22:00).
 
 - [x] Rediseño del panel con el usuario (21:58–23:46, 108 min, fuera del plan): maqueta local `docs/maqueta/` y paso a `web/` (menú con páginas, KPI, ventanas flotantes, tablas con filtros); 117 tests en verde
 
 **Pausa (12-12-2026 23:46, pedida por el usuario).** Punto de retorno:
-- Local: commit `feat(web): panel rediseñado…` en `desarrollo` (sin subir). GitHub `main` sigue en `5efb4bd`: falta un MR con el panel nuevo, las correcciones de la API y `tests/test_web.py`.
+- GitHub `main` = `94c3c95 feat: panel rediseñado con menú de páginas, KPI y ventanas flotantes` (MR integrado por avance rápido, autor y committer `cabarca`). Local: `main` y `desarrollo` sincronizadas, sin ramas cortas abiertas.
 - Resuelto: la ruta local del prompt de la entrada 19 de `docs/prompts.md` se reemplazó por «[carpeta personal]» (decisión del usuario). Queda en el historial local de `desarrollo` (commit `42a109b`), que nunca se sube; el MR se arma con el contenido actual.
-- Falta un dato del usuario para `NOTAS.md`: los minutos de la sesión «Diseño previo en claude.ai».
 - Tiempo usado: 121 + 108 = **229 de 300 min**; quedan unos 71 para la Fase 5.
 - **Al volver:** registrar el pedido y la hora de regreso, y seguir con la **Fase 5**: `README.md` (contar que el gráfico de 2 h se abre desde el minigráfico de Equipos y que el formato de consola se muestra con `detectar`), `NOTAS.md` (una página, 2 prompts reales, lo más difícil, tiempo real con el rediseño), clonar en carpeta limpia y seguir solo el README, ensayar «temperatura bajo 0 °C por más de 20 min», MR final y correo a recursos@energetika.cl antes de las 13:00 del domingo 13.
 
@@ -55,9 +54,11 @@ Registro de tiempo (para `NOTAS.md`):
 
 | Sesión | Inicio | Fin | Fases | Minutos |
 | --- | --- | --- | --- | --- |
-| Diseño previo en claude.ai | 12-12-2026 | 12-12-2026 | análisis, skills, prototipo, arquitectura, plan | (anotar) |
+| Diseño previo en claude.ai | 12-12-2026 | 12-12-2026 | análisis, skills, prototipo, arquitectura, plan | incluido en la sesión que parte a las 16:30 (dato del usuario) |
 | Desarrollo 1 · Claude Code | 12-12-2026 16:30 | 12-12-2026 19:38 (pausa) | 0 (16:30–17:06) · 1 (17:09–17:42) · 2 (18:08–18:44) · 3 (18:50–18:56) · 4 (18:57–19:07) | 36 + 33 + 36 + 6 + 10 = 121 |
 | Desarrollo 2 · Claude Code | 12-12-2026 21:58 (regreso) | 12-12-2026 23:46 (pausa) | rediseño del panel en maqueta y paso a `web/` | 108 |
+| Subida y nombre · Claude Code | 12-12-2026 23:50 | 13-12-2026 00:10 | MR del panel, integración y nombre del repositorio (aprox., según la bitácora) | 20 |
+| Desarrollo 3 · Claude Code | 13-12-2026 02:22 (regreso) | 13-12-2026 02:26 | Fase 5: README, NOTAS, prueba desde copia limpia y ensayo (según el reloj del equipo) | 4 |
 
 ## Stack (decidido)
 

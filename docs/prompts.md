@@ -383,6 +383,40 @@ Mensaje complementario enviado durante el mismo pedido:
 
 **Resultado:** rama corta `feat/panel-rediseno` con un solo commit sobre `origin/main`, revisada (sin datos privados, tests en copia limpia) y subida; queda el MR para que el usuario lo revise y apruebe su integración.
 
+### 46. Integración del MR del panel rediseñado · 12-12-2026 23:54 · Claude Code (app de escritorio)
+
+**Propósito:** integrar a `main` el MR `feat/panel-rediseno` con el flujo acordado.
+
+> Sí, intégralo
+
+**Resultado:** `main` en GitHub avanzó de `5efb4bd` a `94c3c95` por avance rápido (autor y committer `cabarca`), rama corta borrada en local y en GitHub, `desarrollo` sincronizada con `main`.
+
+### 47. Renombrar el repositorio a «energetika» · 13-12-2026 00:02 · Claude Code (app de escritorio)
+
+**Propósito:** cambiar el nombre del repositorio de GitHub de `prueba-energetica` a `energetika` sin romper nada.
+
+> necesito que puedas corregir el nombre del repositorio debes renombrarlo como energetika y no debes romper nada
+
+> ya realice el cambio del nombre
+
+**Resultado:** la IA no pudo renombrarlo (sin `gh` ni acceso a la cuenta) y dejó los pasos. El usuario lo renombró en GitHub como `prueba-energetika`. La IA apuntó la conexión local a `https://github.com/cabarcn/prueba-energetika.git`, comprobó que responde (`main` = `94c3c95`, igual que en local) y que el enlace antiguo redirige al nuevo, y actualizó el enlace en `CLAUDE.md`. La cita literal de la entrada 6 conserva la dirección antigua.
+
+### 48. Inicio de la Fase 5 · 13-12-2026 02:22 · Claude Code (app de escritorio)
+
+**Propósito:** cerrar la entrega: README, NOTAS, prueba desde un clon limpio, ensayo de una regla nueva y MR final.
+
+> empieza la fase 5
+
+**Resultado:** `README.md` (requisitos, instalación, comandos, salida del detector, dónde está cada entregable en el panel, cómo agregar una regla, cómo se cuentan las alarmas y una captura del Dashboard en `docs/captura-panel.png`) y `NOTAS.md` (decisiones, prompts 2 y 11 copiados tal cual, lo más difícil y el tiempo). Prueba desde una copia limpia siguiendo solo el README: entorno nuevo, instalación, detector con las 2 alarmas, 117 tests y panel con API y `/docs` respondiendo. Ensayo: la regla «temperatura bajo 0 °C por más de 20 min» se agregó solo en `config/reglas.yaml` y apareció en el panel en el mismo segundo de pulsar «Volver a procesar» (0 alarmas: la mínima del día es 2,4 °C); después se restauró el archivo. Tiempo de la fase: 4 min.
+
+### 49. Tiempo del diseño previo · 13-12-2026 02:32 · Claude Code (app de escritorio)
+
+**Propósito:** completar el tiempo real de `NOTAS.md`.
+
+> la hora de inicio que indique al comienzo esta contabilizado lo previo
+
+**Resultado:** el diseño previo en claude.ai queda dentro de la sesión que parte a las 16:30; tiempo total registrado: 253 min (4 h 13 min). Con el dato, la IA hizo el commit y subió la rama del MR final.
+
 **Decisiones del usuario durante la Fase 2** (respondidas a preguntas de la IA, no son prompts propios):
 
 - Bloque 2b: se quitan `si`, `sí` y `no` como estados aceptados; la IA los había agregado por su cuenta y lo informó como suposición. El usuario pidió primero que se lo explicara más claro.
